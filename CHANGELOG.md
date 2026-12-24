@@ -4,7 +4,7 @@ This project follows [Semantic Versioning](https://semver.org). The release work
 
 ## [Unreleased]
 
-## [1.0.0]
+## [1.0.0] - 2026-12-24
 
 First release.
 

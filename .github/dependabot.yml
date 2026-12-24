@@ -15,3 +15,7 @@ updates:
   - package-ecosystem: docker
     directory: /docker
     schedule: { interval: monthly }
+    groups: { images: { patterns: ['*'] } }
+    ignore:
+      # Ubuntu 24.04 is the oldest supported release, so packages are built on it.
+      - dependency-name: ubuntu

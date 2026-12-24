@@ -8,6 +8,14 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Modified | `.github/workflows/release.yml` | Writes the release notes to a folder the runner can use. |
+| Modified | `.github/dependabot.yml` | Groups Docker updates and keeps the Ubuntu 24.04 base. |
+| Modified | `CHANGELOG.md`, `doc/technical-log.md` | Release date and this log. |
+
+## 23952f4: docs: add a live README tour and trim CI
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Modified | `.github/workflows/ci.yml` | Two jobs instead of three. The browser checks now run locally. |
 | Added | `build/screenshots.sh`, `frontend/e2e/tour.mjs`, `docs/screenshots/tour.webp` | An animated README tour recorded from the running app. |
 | Modified | `frontend/e2e/run.sh`, `Taskfile.yml` | `task screenshots` checks every screen and refreshes the README images. |
