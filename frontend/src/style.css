@@ -1,0 +1,270 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './vendor/shadcn-vue.css';
+
+/* App.vue applies .dark to the document root, including for portaled menus. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    @apply font-sans;
+  }
+}
+
+/* Sysvira palette. Chart colours keep one meaning on every screen:
+   1 CPU, 2 memory, 3 network, 4 disk, 5 GPU. */
+:root {
+  --background: #f5f7f8;
+  --foreground: #14201f;
+  --card: #ffffff;
+  --card-foreground: #14201f;
+  --popover: #ffffff;
+  --popover-foreground: #14201f;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #e9eef0;
+  --secondary-foreground: #1d2b2b;
+  --muted: #eef2f3;
+  --muted-foreground: #51605f;
+  --accent: #dcefec;
+  --accent-foreground: #0b4f4a;
+  --destructive: #b42318;
+  --warning: #8a4b00;
+  --success: #17693a;
+  --border: #dbe2e4;
+  --input: #c3cdd0;
+  --ring: #0f766e;
+  --chart-1: #2563c9;
+  --chart-2: #7c4bc4;
+  --chart-3: #0f8074;
+  --chart-4: #b45f06;
+  --chart-5: #b83280;
+  --radius: 0.625rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #2b3a3a;
+  --sidebar-primary: #0f766e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: #dbe2e4;
+  --sidebar-ring: #0f766e;
+  --row: 2.5rem;
+}
+
+.dark {
+  --background: #0e1415;
+  --foreground: #e8efee;
+  --card: #151d1f;
+  --card-foreground: #e8efee;
+  --popover: #1a2426;
+  --popover-foreground: #e8efee;
+  --primary: #5fd3c4;
+  --primary-foreground: #06201d;
+  --secondary: #243033;
+  --secondary-foreground: #e8efee;
+  --muted: #1d282a;
+  --muted-foreground: #9fb0af;
+  --accent: #17393a;
+  --accent-foreground: #9be7dc;
+  --destructive: #ff9a8f;
+  --warning: #f4bd6a;
+  --success: #7fd69c;
+  --border: #263335;
+  --input: #3a4a4d;
+  --ring: #5fd3c4;
+  --chart-1: #74a9ff;
+  --chart-2: #bd97f5;
+  --chart-3: #4fcdbd;
+  --chart-4: #f0a553;
+  --chart-5: #f284ba;
+  --sidebar: #111819;
+  --sidebar-foreground: #c6d2d1;
+  --sidebar-primary: #5fd3c4;
+  --sidebar-primary-foreground: #06201d;
+  --sidebar-border: #223032;
+  --sidebar-ring: #5fd3c4;
+}
+
+[data-accent='blue'] {
+  --primary: #1f5fc4;
+  --ring: #1f5fc4;
+  --accent: #dfeafb;
+  --accent-foreground: #17458f;
+}
+[data-accent='violet'] {
+  --primary: #6b3fb8;
+  --ring: #6b3fb8;
+  --accent: #ebe3f9;
+  --accent-foreground: #4f2b8f;
+}
+[data-accent='amber'] {
+  --primary: #8f4f00;
+  --ring: #8f4f00;
+  --accent: #fbecd3;
+  --accent-foreground: #6b3b00;
+}
+[data-accent='rose'] {
+  --primary: #b02a5b;
+  --ring: #b02a5b;
+  --accent: #fbe1ea;
+  --accent-foreground: #861d44;
+}
+.dark[data-accent='blue'] {
+  --primary: #8cb8ff;
+  --primary-foreground: #0a1c38;
+  --ring: #8cb8ff;
+  --accent: #1a2f52;
+  --accent-foreground: #b9d3ff;
+}
+.dark[data-accent='violet'] {
+  --primary: #c4a5f7;
+  --primary-foreground: #21103f;
+  --ring: #c4a5f7;
+  --accent: #32234f;
+  --accent-foreground: #dcc9ff;
+}
+.dark[data-accent='amber'] {
+  --primary: #f2bd6c;
+  --primary-foreground: #2f1b00;
+  --ring: #f2bd6c;
+  --accent: #42300f;
+  --accent-foreground: #fad9a3;
+}
+.dark[data-accent='rose'] {
+  --primary: #ff9dbd;
+  --primary-foreground: #3c0a1d;
+  --ring: #ff9dbd;
+  --accent: #4b1f30;
+  --accent-foreground: #ffc6d8;
+}
+
+[data-density='compact'] {
+  --row: 2rem;
+}
+
+@theme inline {
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+}
+
+body {
+  font-family:
+    Inter, 'Segoe UI Variable', 'Segoe UI', Cantarell, 'Ubuntu Sans', Ubuntu,
+    system-ui, sans-serif;
+  font-size: 0.875rem;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The chart library's own stylesheet, reduced to what these charts use. */
+.uplot {
+  position: relative;
+}
+.uplot .u-wrap {
+  position: relative;
+  user-select: none;
+}
+.uplot .u-over,
+.uplot .u-under {
+  position: absolute;
+}
+.uplot .u-over {
+  overflow: hidden;
+}
+.uplot canvas {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.uplot .u-axis {
+  position: absolute;
+}
+.uplot .u-legend,
+.uplot .u-select {
+  display: none;
+}
+.uplot .u-cursor-x {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-right: 1px dashed var(--muted-foreground);
+  will-change: transform;
+}
+.uplot .u-cursor-y {
+  display: none;
+}
+.uplot .u-cursor-pt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+.uplot .u-hz .u-cursor-x {
+  pointer-events: none;
+}
+.uplot .u-off {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

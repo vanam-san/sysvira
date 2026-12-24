@@ -1,0 +1,28 @@
+name: sysvira
+arch: amd64
+platform: linux
+version: ${VERSION}
+section: utils
+priority: optional
+maintainer: vanam-san <vanam-san@users.noreply.github.com>
+vendor: vanam-san
+homepage: https://github.com/vanam-san/sysvira
+license: MIT
+description: |
+  Local, read-only system monitor
+  Shows processes, disk space, network connections, startup items and a
+  timeline of system events. Includes a desktop app and a terminal app.
+contents:
+  - { src: .work/package/linux/sysvira-desktop, dst: /usr/bin/sysvira-desktop, file_info: { mode: 0755 } }
+  - { src: .work/package/linux/sysvira, dst: /usr/bin/sysvira, file_info: { mode: 0755 } }
+  - { src: build/linux/io.github.vanam_san.sysvira.desktop, dst: /usr/share/applications/io.github.vanam_san.sysvira.desktop, file_info: { mode: 0644 } }
+  - { src: build/linux/io.github.vanam_san.sysvira.metainfo.xml, dst: /usr/share/metainfo/io.github.vanam_san.sysvira.metainfo.xml, file_info: { mode: 0644 } }
+  - { src: build/icon.svg, dst: /usr/share/icons/hicolor/scalable/apps/io.github.vanam_san.sysvira.svg, file_info: { mode: 0644 } }
+  - { src: cmd/sysvira-desktop/icon.png, dst: /usr/share/icons/hicolor/256x256/apps/io.github.vanam_san.sysvira.png, file_info: { mode: 0644 } }
+  - { src: LICENSE, dst: /usr/share/doc/sysvira/copyright, file_info: { mode: 0644 } }
+  - { src: THIRD_PARTY_NOTICES.md, dst: /usr/share/doc/sysvira/THIRD_PARTY_NOTICES.md, file_info: { mode: 0644 } }
+overrides:
+  deb:
+    depends: [libgtk-4-1, libwebkitgtk-6.0-4]
+  rpm:
+    depends: [gtk4, webkitgtk6.0]

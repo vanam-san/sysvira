@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Sysvira
+GenericName=System Monitor
+Comment=See processes, disk space, network connections and system events
+Exec=sysvira-desktop
+Icon=io.github.vanam_san.sysvira
+Categories=System;Monitor;
+Keywords=process;cpu;memory;disk;network;monitor;
+StartupWMClass=io.github.vanam_san.sysvira
+Terminal=false

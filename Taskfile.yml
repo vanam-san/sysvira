@@ -1,0 +1,37 @@
+# Tasks for https://taskfile.dev. Each runs in the toolchain image built from
+# docker/Dockerfile, so nothing is installed on your computer except Docker.
+version: '3'
+
+vars:
+  RUN: >-
+    docker run --rm -v "{{.ROOT_DIR}}:/work"
+    -v sysvira_gomod:/go/pkg/mod -v sysvira_gocache:/root/.cache/go-build
+    -v sysvira_node_modules:/work/frontend/node_modules
+    -e GOFLAGS=-buildvcs=false
+  VERSION: '{{.VERSION | default "0.0.0-dev"}}'
+
+tasks:
+  default: task --list
+
+  images:
+    desc: Build the toolchain and browser images
+    deps: [image-toolchain, image-browser]
+  image-toolchain: docker build -t sysvira-toolchain:local - < docker/Dockerfile
+  image-browser: docker build -t sysvira-browser:local - < docker/browser.Dockerfile
+
+  check:
+    desc: Run formatting, lint, type checks, tests and vulnerability checks
+    cmds:
+      - '{{.RUN}} sysvira-toolchain:local build/check.sh'
+
+  package:
+    desc: Build every release file into dist/ (VERSION=1.2.3)
+    cmds:
+      - '{{.RUN}} sysvira-toolchain:local build/package.sh {{.VERSION}}'
+
+  screens:
+    desc: Check every screen for accessibility and layout, and save screenshots
+    cmds:
+      - '{{.RUN}} sysvira-toolchain:local build/server.sh'
+      - '{{.RUN}} -e HOME=/home/sam sysvira-browser:local frontend/e2e/run.sh light'
+      - '{{.RUN}} -e HOME=/home/sam sysvira-browser:local frontend/e2e/run.sh dark'

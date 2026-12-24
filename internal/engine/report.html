@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Sysvira system report</title>
+<style>
+:root { color-scheme: light dark }
+body { font: 15px/1.6 system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px }
+h1 { font-size: 26px; margin: 0 } h2 { font-size: 17px; margin: 32px 0 8px }
+table { width: 100%; border-collapse: collapse } td, th { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid #8884; font-weight: 400; vertical-align: top }
+th { width: 34%; opacity: .75 } p { opacity: .75 }
+</style>
+</head>
+<body>
+<h1>System report</h1>
+<p>{{.App}}, {{.Generated.Format "2 January 2006 15:04 UTC"}}. Computer, user, network and file names are left out.</p>
+<h2>System</h2>
+<table>
+<tr><th>Operating system</th><td>{{.System}} ({{.Arch}})</td></tr>
+<tr><th>Kernel or build</th><td>{{.Kernel}}</td></tr>
+<tr><th>Uptime</th><td>{{.Uptime}}</td></tr>
+<tr><th>Processor</th><td>{{.Cores}} logical cores, {{percent .CPU}} busy</td></tr>
+<tr><th>Memory</th><td>{{used .Memory}}</td></tr>
+<tr><th>Swap</th><td>{{used .Swap}}</td></tr>
+<tr><th>Processes</th><td>{{.Processes}}</td></tr>
+<tr><th>Listening ports</th><td>{{.Listening}}</td></tr>
+<tr><th>Startup apps</th><td>{{.Startup}}</td></tr>
+</table>
+<h2>Storage</h2>
+<table>
+{{range .Volumes}}<tr><th>{{.Label}} {{.Type}}</th><td>{{used (ptr .Usage)}}</td></tr>{{end}}
+{{range .Disks}}<tr><th>{{.Name}}</th><td>{{bytes .Size}} {{.Kind}}, health {{.Health}}</td></tr>{{end}}
+</table>
+{{if .GPUs}}<h2>Graphics</h2><table>{{range .GPUs}}<tr><th>{{.Name}}</th><td>{{percent .Percent}} busy, memory {{used .Memory}}</td></tr>{{end}}</table>{{end}}
+{{if .Services}}<h2>Services</h2><table>{{range $state, $count := .Services}}<tr><th>{{$state}}</th><td>{{$count}}</td></tr>{{end}}</table>{{end}}
+<h2>What could be read</h2>
+<table>{{range $name, $status := .Statuses}}<tr><th>{{$name}}</th><td>{{$status.State}} {{$status.Detail}}</td></tr>{{end}}</table>
+</body>
+</html>

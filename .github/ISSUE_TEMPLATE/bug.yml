@@ -1,0 +1,39 @@
+name: Something is wrong
+description: Report a bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove names, addresses and paths you don't want to share. Report security problems [privately](https://github.com/vanam-san/sysvira/security/advisories/new).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: "1. Open Disk\n2. ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows 11, Windows 10, Ubuntu, Fedora, Another Linux system]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sysvira version
+      description: Settings shows it at the bottom, or run `sysvira version`.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot, or a system report from Settings.

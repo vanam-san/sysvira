@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.nsi text eol=crlf
+THIRD_PARTY_NOTICES.md linguist-generated
+frontend/bun.lock linguist-generated
+frontend/src/components/ui/** linguist-vendored
+frontend/src/vendor/** linguist-vendored

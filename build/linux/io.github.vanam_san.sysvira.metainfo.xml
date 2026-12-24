@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.vanam_san.sysvira</id>
+  <name>Sysvira</name>
+  <summary>Local, read-only system monitor</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.vanam_san"><name>vanam-san</name></developer>
+  <description>
+    <p>Sysvira shows what your computer is doing: processes, disk space, network connections, startup items and a timeline of system events. It only reads, and your data stays on your computer.</p>
+  </description>
+  <launchable type="desktop-id">io.github.vanam_san.sysvira.desktop</launchable>
+  <url type="homepage">https://github.com/vanam-san/sysvira</url>
+  <url type="bugtracker">https://github.com/vanam-san/sysvira/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>

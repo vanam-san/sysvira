@@ -1,0 +1,15 @@
+name: Idea
+description: Suggest a feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to find out or do?
+      description: Sysvira only reads. It won't end processes, delete files or send data anywhere.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
