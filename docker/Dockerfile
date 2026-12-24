@@ -2,7 +2,7 @@
 # binaries built here also run on newer Ubuntu and Fedora versions.
 FROM node:26-trixie-slim AS node
 FROM oven/bun:1.4.5 AS bun
-FROM golang:1.26.12-trixie AS go
+FROM golang:1.27.5-trixie AS go
 FROM ubuntu:24.04
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
