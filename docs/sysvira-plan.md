@@ -19,11 +19,11 @@ Last updated 24 December 2026. All eight steps are built and committed. No relea
 | --- | --- |
 | Go format, vet, tests with the race detector, `govulncheck` | Pass on Linux |
 | Go tests run natively on Windows 11 | Pass |
-| Interface lint, types and 14 unit tests | Pass |
+| Interface lint, types and 16 unit tests | Pass |
 | 31 screen states in light and dark, including 900x600 and 200% text | No accessibility, overflow or console problems, and no request leaves the app |
 | Scrolling 5,000 processes | Median frame 16.7 ms, 95% under 20 ms, worst about 110 ms |
 | Windows installer | Silent install and uninstall leave nothing behind |
-| `.deb` on Ubuntu 24.04 and `.rpm` on Fedora 45, in containers with a virtual display | Install, start and uninstall |
+| `.deb` on Ubuntu 24.04 and `.rpm` on Fedora 45, in containers with a virtual display | Install, draw the window as a normal user with the browser sandbox on, and uninstall |
 | Live event sources | Windows: log, memory, devices, power, sessions and services report as available. Fedora in WSL: journal, process and port events seen |
 | Cost with live data on Windows | About 2% of one core for Sysvira, 14% and 520 MiB with WebView2 |
 

@@ -45,4 +45,4 @@ Code for one operating system goes in `_windows.go` or `_linux.go` files. `front
 
 1. Give the changelog section its version number, and run `task screens`. CI doesn't run the browser checks.
 2. Push a tag such as `v1.0.0`. The workflow builds the files and opens a draft release.
-3. Install the files from the draft on Windows, Ubuntu and Fedora, then publish it.
+3. Install the files from the draft on Windows, Ubuntu and Fedora. Open the window as a normal user, not root, with `LANG=C.UTF-8` as well as your own language. Then publish it.

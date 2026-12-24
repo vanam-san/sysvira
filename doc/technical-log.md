@@ -8,6 +8,14 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Added | `frontend/src/lib/language.ts`, `frontend/src/lib/language.test.ts` | Replaces an invalid browser language, which left the Linux window blank under `LANG=C.UTF-8`. |
+| Modified | `frontend/src/main.ts` | Loads that fix first. |
+| Modified | `CONTRIBUTING.md`, `docs/sysvira-plan.md`, `doc/technical-log.md` | Release check as a normal user, and this log. |
+
+## 429a4d1: ci: fix release notes step and quiet Dependabot
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Modified | `.github/workflows/release.yml` | Writes the release notes to a folder the runner can use. |
 | Modified | `.github/dependabot.yml` | Groups Docker updates and keeps the Ubuntu 24.04 base. |
 | Modified | `CHANGELOG.md`, `doc/technical-log.md` | Release date and this log. |
