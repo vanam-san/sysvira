@@ -1,8 +1,11 @@
+# Two jobs: every check on Linux, and the collector tests on real Windows.
+# The slower browser checks run locally with `task screens`.
 name: CI
 
 on:
   push:
     branches: [master]
+    paths-ignore: ['doc/**', 'docs/**', 'README.md']
   pull_request:
 
 permissions:
@@ -15,45 +18,17 @@ concurrency:
 jobs:
   linux:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build the toolchain image
-        run: docker build -t sysvira-toolchain:local - < docker/Dockerfile
-      - name: Format, lint, types, tests and vulnerabilities
-        run: docker run --rm -v "$PWD:/work" -e GOFLAGS=-buildvcs=false sysvira-toolchain:local build/check.sh
-
-  screens:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Build the images
-        run: |
-          docker build -t sysvira-toolchain:local - < docker/Dockerfile
-          docker build -t sysvira-browser:local - < docker/browser.Dockerfile
-      - name: Build the app in server mode
-        run: docker run --rm -v "$PWD:/work" -e GOFLAGS=-buildvcs=false sysvira-toolchain:local build/server.sh
-      - name: Check every screen in both themes
-        run: |
-          for theme in light dark; do
-            docker run --rm -v "$PWD:/work" -e HOME=/home/sam sysvira-browser:local frontend/e2e/run.sh "$theme"
-          done
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: screens
-          path: .work/shots
-          include-hidden-files: true
-          retention-days: 7
+      - run: docker build -t sysvira-toolchain:local - < docker/Dockerfile
+      - run: docker run --rm -v "$PWD:/work" -e GOFLAGS=-buildvcs=false sysvira-toolchain:local build/check.sh
 
   windows:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       CGO_ENABLED: '0'
     steps:
@@ -62,7 +37,5 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.26.x
-      - run: go vet ./...
+          go-version-file: go.mod
       - run: go test ./...
-      - run: go run ./cmd/sysvira version

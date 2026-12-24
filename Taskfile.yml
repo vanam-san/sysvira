@@ -35,3 +35,10 @@ tasks:
       - '{{.RUN}} sysvira-toolchain:local build/server.sh'
       - '{{.RUN}} -e HOME=/home/sam sysvira-browser:local frontend/e2e/run.sh light'
       - '{{.RUN}} -e HOME=/home/sam sysvira-browser:local frontend/e2e/run.sh dark'
+
+  screenshots:
+    desc: Check every screen, then refresh the README images in docs/screenshots
+    cmds:
+      - task: screens
+      - '{{.RUN}} -e HOME=/home/sam sysvira-browser:local frontend/e2e/run.sh tour'
+      - '{{.RUN}} sysvira-toolchain:local build/screenshots.sh'

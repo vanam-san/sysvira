@@ -48,6 +48,11 @@ func TestDemoFillsEveryView(t *testing.T) {
 	if len(o.Series.Times) != len(o.Series.CPU) || len(o.Series.Times) != len(o.Series.Down) {
 		t.Fatal("history lists have different lengths")
 	}
+	for i := range o.Series.Times {
+		if o.Series.CPU[i] == nil || o.Series.Down[i] == nil || o.Series.Read[i] == nil {
+			t.Fatalf("sample history has a hole at %d of %d", i, len(o.Series.Times))
+		}
+	}
 	row := o.TopCPU[0]
 	if detail := e.Inspect(t.Context(), row.PID, row.Started); !detail.Available || len(detail.CPUHistory) == 0 {
 		t.Fatalf("unexpected detail: %+v", detail)

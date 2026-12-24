@@ -11,7 +11,7 @@ It replaces the working name `syskit`, which conflicts with a registered tradema
 
 ## Progress
 
-Last updated 24 December 2026. All eight steps are built. Nothing is committed, pushed or published.
+Last updated 24 December 2026. All eight steps are built and committed. No release is published.
 
 ### Checked
 
@@ -32,7 +32,7 @@ Last updated 24 December 2026. All eight steps are built. Nothing is committed, 
 - Real Ubuntu and Fedora desktops: tray, notifications, sleep and wake, sign-in, USB and drive events, Wayland.
 - On Windows: a real sleep, USB, lock or notification event reaching the timeline, and the file dialogs for choosing folders and exporting.
 - GPU, sensors, disk health and Wi-Fi on Linux hardware.
-- The GitHub workflows. The linter passes and the scripts they call ran locally, but the workflows haven't run on GitHub.
+- The browser checks don't run in CI. Run `task screens` before a release.
 - ARM64 programs were only built.
 - Trademark databases for the name Sysvira.
 

@@ -34,4 +34,4 @@ task package VERSION=1.0.0
 
 Use fake collectors for deterministic interface tests and temporary directories for scanner tests. Use `--demo` for screenshots, never real data. A cross-build doesn't prove that a collector works, so also run the Go tests natively on Windows and launch the desktop app on each system you changed.
 
-CI runs on Linux and Windows. Pushing a version tag opens a draft release that a person publishes. After a change, report changed files, checks run and known limitations, and refresh the affected files in `doc/`.
+CI runs `task check` on Linux and the Go tests on Windows. It doesn't run `task screens`, so run that yourself after interface changes. Pushing a version tag opens a draft release that a person publishes. After a change, report changed files, checks run and known limitations, and refresh the affected files in `doc/`.

@@ -65,6 +65,7 @@ type Engine struct {
 	sockets   sockets.List
 	sources   map[string]domain.Status
 	series    Series
+	seeded    bool // sample history is waiting for the first complete live sample
 
 	detectMu sync.Mutex
 	detector events.Detector
@@ -124,7 +125,7 @@ func New(options Options) *Engine {
 // Start begins sampling. Everything stops when ctx ends.
 func (e *Engine) Start(ctx context.Context) {
 	if demo, ok := e.collector.(*Demo); ok {
-		e.series = demo.past()
+		e.series, e.seeded = demo.past(), true
 	}
 	go e.every(ctx, func() time.Duration { return e.Settings().RefreshInterval }, e.sampleMetrics)
 	go e.every(ctx, fixed(hostEvery), e.sampleHost)
@@ -245,13 +246,17 @@ func (e *Engine) sampleMetrics(ctx context.Context) {
 			gpu = item.Percent
 		}
 	}
-	s := &e.series
-	s.Times = push(s.Times, time.Now().UnixMilli(), historySize)
-	s.CPU = push(s.CPU, e.cpu, historySize)
-	s.Memory = push(s.Memory, memory, historySize)
-	s.GPU = push(s.GPU, gpu, historySize)
-	s.Down, s.Up = push(s.Down, down, historySize), push(s.Up, up, historySize)
-	s.Read, s.Write = push(s.Read, read, historySize), push(s.Write, write, historySize)
+	// Rates need two readings. Without this, sample charts would show a hole.
+	if !e.seeded || (e.cpu != nil && gpu != nil && down != nil && read != nil) {
+		e.seeded = false
+		s := &e.series
+		s.Times = push(s.Times, time.Now().UnixMilli(), historySize)
+		s.CPU = push(s.CPU, e.cpu, historySize)
+		s.Memory = push(s.Memory, memory, historySize)
+		s.GPU = push(s.GPU, gpu, historySize)
+		s.Down, s.Up = push(s.Down, down, historySize), push(s.Up, up, historySize)
+		s.Read, s.Write = push(s.Read, read, historySize), push(s.Write, write, historySize)
+	}
 	cpu := e.cpu
 	topCPU, topMemory := e.busiest()
 	e.mu.Unlock()

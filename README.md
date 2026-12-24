@@ -13,8 +13,8 @@
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
-  <img alt="Overview: CPU, memory, network and disk charts, volumes, graphics and sensors" src="docs/screenshots/overview-light.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/overview-dark.png">
+  <img alt="A tour of Sysvira: live charts, the process list, one process, a disk treemap, network connections and the event timeline" src="docs/screenshots/tour.webp">
 </picture>
 
 Sysvira shows processes, disk space, network connections, startup items and a timeline of what changed. It never ends processes, deletes files or changes services, and your data stays on your computer. The name joins "system" with *vira*, "hero".
@@ -52,6 +52,11 @@ When a reading isn't available, Sysvira says why instead of showing zero.
 <summary>More screenshots</summary>
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
+  <img alt="Overview: CPU, memory, network and disk charts, volumes, graphics and sensors" src="docs/screenshots/overview-light.png">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/process-detail-dark.png">
   <img alt="Details of one process" src="docs/screenshots/process-detail-light.png">
 </picture>
@@ -73,7 +78,7 @@ When a reading isn't available, Sysvira says why instead of showing zero.
 
 </details>
 
-The screenshots show the real app with its built-in sample data (`sysvira-desktop --demo`).
+Every image is captured from the running app with its built-in sample data. Try it yourself with `sysvira-desktop --demo`.
 
 ## Install
 
@@ -158,6 +163,7 @@ You need Docker and [Task](https://taskfile.dev). The toolchain runs in containe
 ```sh
 task images                  # once
 task check                   # lint, types, tests and vulnerability checks
+task screenshots             # refresh the images on this page
 task package VERSION=1.0.0   # build all release files into dist/
 ```
 

@@ -16,6 +16,7 @@ Install Docker and [Task](https://taskfile.dev), then run:
 task images   # build the toolchain and browser images, once
 task check    # everything CI checks on Linux
 task screens  # check every screen for accessibility and layout, and save screenshots to .work/shots
+task screenshots  # the same, then refresh the README images
 ```
 
 The terminal app needs only Go: `go run ./cmd/sysvira`. For the desktop app, build the interface with `build/frontend.sh`, then run `go run ./cmd/sysvira-desktop`. On Linux that needs the GTK 4 and WebKitGTK 6.0 development packages. Add `--demo` to use sample data.
@@ -42,6 +43,6 @@ Code for one operating system goes in `_windows.go` or `_linux.go` files. `front
 
 ## Release
 
-1. Give the changelog section its version number.
+1. Give the changelog section its version number, and run `task screens`. CI doesn't run the browser checks.
 2. Push a tag such as `v1.0.0`. The workflow builds the files and opens a draft release.
 3. Install the files from the draft on Windows, Ubuntu and Fedora, then publish it.
