@@ -11,7 +11,7 @@ It replaces the working name `syskit`, which conflicts with a registered tradema
 
 ## Progress
 
-Last updated 24 December 2026. All eight steps are built and committed. No release is published.
+Last updated 24 December 2026. All eight steps are built, and version 1.0.0 is released on GitHub.
 
 ### Checked
 

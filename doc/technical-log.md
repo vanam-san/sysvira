@@ -8,6 +8,12 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Modified | `doc/releases.md`, `doc/technical-log.md`, `docs/sysvira-plan.md` | Records the 1.0.0 release. |
+
+## 46eeb3b: fix(desktop): draw the window when LANG is C.UTF-8
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Added | `frontend/src/lib/language.ts`, `frontend/src/lib/language.test.ts` | Replaces an invalid browser language, which left the Linux window blank under `LANG=C.UTF-8`. |
 | Modified | `frontend/src/main.ts` | Loads that fix first. |
 | Modified | `CONTRIBUTING.md`, `docs/sysvira-plan.md`, `doc/technical-log.md` | Release check as a normal user, and this log. |
