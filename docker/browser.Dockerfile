@@ -1,5 +1,5 @@
 # Browser used by the accessibility checks and screenshots.
-FROM oven/bun:1.4.5 AS bun
+FROM oven/bun:1.5.0 AS bun
 FROM debian:trixie-slim
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 RUN ln -s bun /usr/local/bin/bunx \

@@ -1,7 +1,7 @@
 # Toolchain for Sysvira. Ubuntu 24.04 is the oldest supported Linux release, so
 # binaries built here also run on newer Ubuntu and Fedora versions.
 FROM node:26-trixie-slim AS node
-FROM oven/bun:1.4.5 AS bun
+FROM oven/bun:1.5.0 AS bun
 FROM golang:1.26.12-trixie AS go
 FROM ubuntu:24.04
 
