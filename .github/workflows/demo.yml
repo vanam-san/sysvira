@@ -1,0 +1,66 @@
+# Builds the live web demo, checks it in a browser, and publishes it from master
+# to GitHub Pages (https://vanam-san.github.io/sysvira/).
+# Needs Settings > Pages > Source: GitHub Actions.
+name: Demo
+
+on:
+  push:
+    branches: [master]
+    paths: &paths
+      - cmd/sysvira-web/**
+      - internal/**
+      - frontend/**
+      - go.mod
+      - docker/**
+      - build/web.sh
+      - docs/screenshots/**
+      - .github/workflows/demo.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Build the images
+        run: |
+          docker build -t sysvira-toolchain:local - < docker/Dockerfile
+          docker build -t sysvira-browser:local - < docker/browser.Dockerfile
+      - name: Build the demo
+        run: |
+          version="$(git describe --tags --abbrev=0 --match 'v*')"
+          docker run --rm -v "$PWD:/work" -e GOFLAGS=-buildvcs=false sysvira-toolchain:local bash build/web.sh "${version#v}"
+      - name: Check it in a browser
+        run: docker run --rm -v "$PWD:/work" sysvira-browser:local bash frontend/e2e/run-web.sh
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/master'
+        with:
+          path: frontend/dist-web
+
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

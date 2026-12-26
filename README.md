@@ -21,6 +21,8 @@ Sysvira shows processes, disk space, network connections, startup items and a ti
 
 It comes as a desktop app, `sysvira-desktop`, and a terminal app, `sysvira`.
 
+**[Try the live demo](https://vanam-san.github.io/sysvira/)** in your browser. It's the real interface and engine with sample data, and it can't read your computer.
+
 ## What it does
 
 - **Overview:** history charts for CPU, memory, network and disk, plus cards for cores, volumes, graphics, sensors, battery, disk health and containers. Choose which cards to show and in what order.
@@ -164,6 +166,7 @@ You need Docker and [Task](https://taskfile.dev). The toolchain runs in containe
 task images                  # once
 task check                   # lint, types, tests and vulnerability checks
 task screenshots             # refresh the images on this page
+task web                     # build and check the live demo
 task package VERSION=1.0.0   # build all release files into dist/
 ```
 

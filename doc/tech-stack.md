@@ -63,6 +63,7 @@ Taken from `go.mod`, `frontend/package.json`, `docker/` and the workflows. `go.s
 
 ## Choices
 
+- **Go's own WebAssembly runtime** runs the live demo, so its sample data and views can't drift from the app. `build/web.sh` copies `wasm_exec.js` from the Go version in the toolchain image.
 - **uPlot** draws the charts. A minimal line chart took 53 KB minified, against 508 KB with Apache ECharts 6.1.0.
 - **Row windowing and the treemap** are about 100 lines of project code, which saves two dependencies.
 - **Ubuntu 24.04** is the build system for Linux, because programs built there also run on newer systems.

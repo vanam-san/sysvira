@@ -1,4 +1,6 @@
 bindings/
 dist/
+dist-web/
+.wasm/
 bun.lock
 **/*.tmpl

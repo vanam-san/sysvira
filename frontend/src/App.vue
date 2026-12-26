@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, type Component } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import {
   Activity,
+  Download,
   HardDrive,
   LayoutDashboard,
   ListTree,
@@ -59,8 +60,10 @@ import {
   save,
   setCompact,
   settings,
+  web,
   type Page,
 } from '@/lib/store'
+import { releases } from '@/web/links'
 import CompactView from '@/views/CompactView.vue'
 import DiskView from '@/views/DiskView.vue'
 import EventsView from '@/views/EventsView.vue'
@@ -226,7 +229,11 @@ const toggleTheme = () => save({ theme: dark.value ? 'light' : 'dark' })
             >Ctrl K</Kbd
           ></Button
         >
+        <Button v-if="web" as="a" size="sm" :href="releases"
+          ><Download aria-hidden="true" />Download</Button
+        >
         <Button
+          v-else
           variant="ghost"
           size="icon-sm"
           aria-label="Compact window"
@@ -281,7 +288,10 @@ const toggleTheme = () => save({ theme: dark.value ? 'light' : 'dark' })
           <CommandItem value="theme" @select="run(toggleTheme)">{{
             dark ? 'Use light theme' : 'Use dark theme'
           }}</CommandItem>
-          <CommandItem value="compact" @select="run(() => setCompact(true))"
+          <CommandItem
+            v-if="!web"
+            value="compact"
+            @select="run(() => setCompact(true))"
             >Open compact window</CommandItem
           >
         </CommandGroup>

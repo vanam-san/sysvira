@@ -24,6 +24,12 @@ tasks:
     cmds:
       - '{{.RUN}} sysvira-toolchain:local build/check.sh'
 
+  web:
+    desc: Build the live web demo into frontend/dist-web and check it in a browser
+    cmds:
+      - '{{.RUN}} sysvira-toolchain:local bash build/web.sh {{.VERSION}}'
+      - '{{.RUN}} sysvira-browser:local bash frontend/e2e/run-web.sh'
+
   package:
     desc: Build every release file into dist/ (VERSION=1.2.3)
     cmds:

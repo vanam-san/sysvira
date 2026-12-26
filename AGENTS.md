@@ -1,6 +1,6 @@
 # Building Sysvira
 
-Read [SYSTEM_TOOLS_PROJECT_SPEC.md](SYSTEM_TOOLS_PROJECT_SPEC.md) before changing code. It defines the product and its platforms. There are two programs that share one set of collectors: `sysvira-desktop` (Wails v3 with Vue and shadcn-vue) and `sysvira` (Bubble Tea v2 terminal app and command line).
+Read [SYSTEM_TOOLS_PROJECT_SPEC.md](SYSTEM_TOOLS_PROJECT_SPEC.md) before changing code. It defines the product and its platforms. There are two programs that share one set of collectors: `sysvira-desktop` (Wails v3 with Vue and shadcn-vue) and `sysvira` (Bubble Tea v2 terminal app and command line). `cmd/sysvira-web` compiles the same engine to WebAssembly for the live demo. It must only ever use sample data.
 
 ## Local monitoring parity
 
@@ -29,9 +29,10 @@ Everything runs in the toolchain image from `docker/Dockerfile`. See `Taskfile.y
 ```sh
 task check     # formatting, lint, types, tests with the race detector, vulnerabilities, notices
 task screens   # every desktop screen in both themes: accessibility, layout, scrolling
+task web       # build the live demo and check it in a browser
 task package VERSION=1.0.0
 ```
 
 Use fake collectors for deterministic interface tests and temporary directories for scanner tests. Use `--demo` for screenshots, never real data. A cross-build doesn't prove that a collector works, so also run the Go tests natively on Windows and launch the desktop app on each system you changed.
 
-CI runs `task check` on Linux and the Go tests on Windows. It doesn't run `task screens`, so run that yourself after interface changes. Pushing a version tag opens a draft release that a person publishes. After a change, report changed files, checks run and known limitations, and refresh the affected files in `doc/`.
+CI runs `task check` on Linux and the Go tests on Windows. It doesn't run `task screens`, so run that yourself after interface changes. The Demo workflow runs the `task web` steps and publishes the live demo from `master`. Pushing a version tag opens a draft release that a person publishes. After a change, report changed files, checks run and known limitations, and refresh the affected files in `doc/`.

@@ -8,6 +8,17 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Added | `cmd/sysvira-web/main_js.go`, `internal/disk/identify_js.go`, `internal/events/source_js.go`, `internal/inventory/inventory_js.go`, `internal/monitor/platform_js.go` | Compiles the engine to WebAssembly with sample data only. |
+| Added | `frontend/src/web/` | The live demo's page: engine bridge, made-up files for disk scans, and the README tour on narrow screens. |
+| Modified | `frontend/vite.config.ts`, `frontend/src/App.vue`, `frontend/src/lib/store.ts` | A `web` build mode. The demo shows a download link in place of the compact window button. |
+| Added | `build/web.sh`, `frontend/e2e/run-web.sh`, `frontend/e2e/serve.mjs`, `frontend/e2e/web.mjs`, `.github/workflows/demo.yml` | Builds and checks the demo, and publishes it to GitHub Pages from `master`. |
+| Modified | `Taskfile.yml`, `build/check.sh`, `.gitignore`, `frontend/.prettierignore`, `frontend/eslint.config.js` | `task web`, a vet of the demo's Go code, and ignored build output. |
+| Modified | `AGENTS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `README.md`, `doc/`, `docs/sysvira-plan.md` | Describes the demo. |
+
+## 36d3cc2: docs: record the 1.0.0 release
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Modified | `doc/releases.md`, `doc/technical-log.md`, `docs/sysvira-plan.md` | Records the 1.0.0 release. |
 
 ## 46eeb3b: fix(desktop): draw the window when LANG is C.UTF-8

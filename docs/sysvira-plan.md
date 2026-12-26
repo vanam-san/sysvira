@@ -11,7 +11,7 @@ It replaces the working name `syskit`, which conflicts with a registered tradema
 
 ## Progress
 
-Last updated 24 December 2026. All eight steps are built, and version 1.0.0 is released on GitHub.
+Last updated 26 December 2026. All eight steps are built, and version 1.0.0 is released on GitHub.
 
 ### Checked
 
@@ -21,6 +21,7 @@ Last updated 24 December 2026. All eight steps are built, and version 1.0.0 is r
 | Go tests run natively on Windows 11 | Pass |
 | Interface lint, types and 16 unit tests | Pass |
 | 31 screen states in light and dark, including 900x600 and 200% text | No accessibility, overflow or console problems, and no request leaves the app |
+| Live web demo in Chromium, with its security policy on | The engine starts, scans, compares and exports. The same 31 screen states pass in light and dark. The engine is about 2.4 MB compressed |
 | Scrolling 5,000 processes | Median frame 16.7 ms, 95% under 20 ms, worst about 110 ms |
 | Windows installer | Silent install and uninstall leave nothing behind |
 | `.deb` on Ubuntu 24.04 and `.rpm` on Fedora 45, in containers with a virtual display | Install, draw the window as a normal user with the browser sandbox on, and uninstall |
@@ -34,6 +35,7 @@ Last updated 24 December 2026. All eight steps are built, and version 1.0.0 is r
 - GPU, sensors, disk health and Wi-Fi on Linux hardware.
 - The browser checks don't run in CI. Run `task screens` before a release.
 - ARM64 programs were only built.
+- The live demo in Firefox and Safari, and on GitHub Pages.
 - Trademark databases for the name Sysvira.
 
 ### Known limits
@@ -46,6 +48,7 @@ Last updated 24 December 2026. All eight steps are built, and version 1.0.0 is r
 
 - Description: Local, read-only system monitor for Windows and Linux: processes, disk space, network and a timeline of events.
 - Topics: `system-monitor`, `process-viewer`, `disk-usage`, `network-monitor`, `windows`, `linux`, `ubuntu`, `fedora`, `wails`, `go`, `vue`, `shadcn-vue`, `tui`
+- Set Pages to build from GitHub Actions, which the live demo needs. Use `https://vanam-san.github.io/sysvira/` as the website.
 - Turn on private vulnerability reporting, which `SECURITY.md` relies on.
 
 ## Decisions

@@ -18,6 +18,8 @@ const first = location.hash.slice(1) as Page
 export const page = ref<Page>(pages.includes(first) ? first : 'overview')
 export const compact = ref(false)
 export const info = shallowRef<AppInfo>()
+/** True in the live demo, which runs in a web page with sample data. */
+export const web = computed(() => info.value?.system === 'web')
 export const settings = shallowRef<Settings>()
 export const overview = shallowRef<Overview>()
 /** Minutes of history in the overview charts. */

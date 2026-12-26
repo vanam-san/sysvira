@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint'
 import parser from 'vue-eslint-parser'
 
 export default tseslint.config(
-  { ignores: ['bindings/**', 'dist/**'] },
+  { ignores: ['.wasm/**', 'bindings/**', 'dist/**', 'dist-web/**'] },
   ...tseslint.configs.recommended,
   ...vue.configs['flat/essential'],
   {

@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). The release work
 
 ## [Unreleased]
 
+- Live demo in the browser with sample data. It doesn't read the visitor's computer.
+
 ## [1.0.0] - 2026-12-24
 
 First release.
