@@ -8,6 +8,13 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Added | `INSTRUCTIONS.md` | Step-by-step guide with pictures, from installing to uninstalling. |
+| Modified | `README.md`, `CONTRIBUTING.md`, `docs/screenshots/`, `build/screenshots.sh` | Links to the guide, a shorter hub section, and captures of the hub, alerts and installer. |
+
+## e9bfad8: feat: add a hub and agents, in the desktop app and the browser
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Added | `internal/protocol/`, `internal/hub/`, `internal/agent/` | Hub and agents: keys, approval, certificates, history in SQLite, sign-in, web interface, and an agent that shares only what its administrator allows. |
 | Added | `internal/setup/`, `cmd/sysvira/setup.go`, `cmd/sysvira/hub.go`, `cmd/sysvira/agent.go` | Setup, update and removal of the services, and commands for both roles. |
 | Added | `internal/hublink/`, `internal/setup/found.go`, `cmd/sysvira-desktop/{hub,samplehub,hub_test}.go`, `frontend/src/views/Hub*.vue`, `frontend/src/components/{SideSwitch,Fingerprint}.vue`, `frontend/src/lib/{hub,version}.ts`, `frontend/e2e/app.mjs` | The hub inside the desktop app, with notifications, a tray entry and its checks. |
