@@ -3,14 +3,20 @@ import { computed, onMounted, onUnmounted, ref, type Component } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import {
   Activity,
+  Bell,
+  CircleCheck,
+  CloudOff,
+  ExternalLink,
   HardDrive,
   LayoutDashboard,
   ListTree,
+  LogOut,
   Moon,
   Network,
   PictureInPicture2,
   Rocket,
   Search,
+  Server,
   Settings,
   ShieldCheck,
   Sun,
@@ -36,15 +42,27 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar'
 import { Toaster } from '@/components/ui/sonner'
+import SideSwitch from '@/components/SideSwitch.vue'
+import { machines, session, trouble } from '@/hub/store'
 import { api, type ProcessRow } from '@/lib/api'
 import { percent } from '@/lib/format'
 import {
+  hubScreens,
+  link,
+  openInBrowser,
+  showHub,
+  startHub,
+  usable,
+} from '@/lib/hub'
+import {
+  alerts,
   compact,
   dark,
   go,
@@ -59,11 +77,14 @@ import {
   save,
   setCompact,
   settings,
+  side,
   type Page,
 } from '@/lib/store'
+import AlertsView from '@/views/AlertsView.vue'
 import CompactView from '@/views/CompactView.vue'
 import DiskView from '@/views/DiskView.vue'
 import EventsView from '@/views/EventsView.vue'
+import HubView from '@/views/HubView.vue'
 import NetworkView from '@/views/NetworkView.vue'
 import OverviewView from '@/views/OverviewView.vue'
 import ProcessesView from '@/views/ProcessesView.vue'
@@ -83,6 +104,7 @@ const screens: Record<
   processes: { title: 'Processes', icon: ListTree, view: ProcessesView },
   disk: { title: 'Disk', icon: HardDrive, view: DiskView },
   network: { title: 'Network', icon: Network, view: NetworkView },
+  alerts: { title: 'Alerts', icon: Bell, view: AlertsView },
   events: { title: 'Events', icon: Activity, view: EventsView },
   startup: { title: 'Startup', icon: Rocket, view: StartupView },
   settings: {
@@ -93,6 +115,30 @@ const screens: Record<
   },
 }
 const current = computed(() => screens[page.value])
+const onHub = computed(() => side.value === 'hub')
+const { menu, names, parent, online, inside, leave } = hubScreens
+void startHub()
+/** The menu of the side that is shown. The hub's needs a sign-in first. */
+const items = computed(() =>
+  onHub.value
+    ? usable.value
+      ? names.value.map((name) => ({
+          name,
+          ...menu[name],
+          count: menu[name].badge?.() ?? 0,
+          active: parent.value === name,
+          open: () => showHub(name),
+        }))
+      : []
+    : pages.map((name) => ({
+        name,
+        ...screens[name],
+        count: name === 'alerts' ? open.value : 0,
+        word: 'open',
+        active: page.value === name,
+        open: () => go(name),
+      })),
+)
 const sidebar = useLocalStorage('sidebar', true)
 const palette = ref(false)
 const found = ref<ProcessRow[]>([])
@@ -107,6 +153,16 @@ poll(
     overview.value = await api.overview(compact.value ? 1 : range.value)
   },
   () => Math.max(500, settings.value?.refreshMillis ?? 1000),
+)
+
+poll(
+  async () => {
+    alerts.value = await api.alerts()
+  },
+  () => 2000,
+)
+const open = computed(
+  () => alerts.value?.filter((a) => a.state === 'open').length ?? 0,
 )
 
 async function openPalette() {
@@ -130,10 +186,10 @@ function keys(event: KeyboardEvent) {
   } else if (
     event.altKey &&
     !event.ctrlKey &&
-    /^Digit[1-7]$/.test(event.code)
+    /^Digit[1-8]$/.test(event.code)
   ) {
     event.preventDefault()
-    go(pages[Number(event.code.slice(5)) - 1])
+    items.value[Number(event.code.slice(5)) - 1]?.open()
   }
 }
 onMounted(() => window.addEventListener('keydown', keys))
@@ -156,33 +212,39 @@ const toggleTheme = () => save({ theme: dark.value ? 'light' : 'dark' })
       >Skip to content</a
     >
     <Sidebar collapsible="icon" role="region" aria-label="Sidebar">
-      <SidebarHeader class="p-3 group-data-[collapsible=icon]:p-2">
-        <div class="flex h-8 items-center gap-2.5 overflow-hidden">
+      <SidebarHeader
+        class="h-12 justify-center px-4 py-0 group-data-[collapsible=icon]:px-3"
+      >
+        <div class="flex items-center gap-2 overflow-hidden">
           <div
-            class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"
+            class="grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"
           >
-            <ShieldCheck class="size-[18px]" aria-hidden="true" />
+            <ShieldCheck class="size-4" aria-hidden="true" />
           </div>
           <span class="font-semibold tracking-tight">Sysvira</span>
         </div>
       </SidebarHeader>
+      <div class="p-2"><SideSwitch /></div>
       <SidebarContent>
-        <SidebarGroup>
+        <SidebarGroup v-if="items.length">
           <SidebarGroupContent>
             <nav aria-label="Main">
-              <SidebarMenu>
-                <SidebarMenuItem v-for="name in pages" :key="name">
+              <SidebarMenu class="gap-1">
+                <SidebarMenuItem v-for="item in items" :key="item.name">
                   <SidebarMenuButton
-                    :is-active="page === name"
-                    :tooltip="screens[name].title"
-                    :aria-current="page === name ? 'page' : undefined"
-                    @click="go(name)"
+                    :is-active="item.active"
+                    :tooltip="item.title"
+                    :aria-current="item.active ? 'page' : undefined"
+                    @click="item.open()"
                   >
-                    <component
-                      :is="screens[name].icon"
-                      aria-hidden="true"
-                    /><span>{{ screens[name].title }}</span>
+                    <component :is="item.icon" aria-hidden="true" /><span>{{
+                      item.title
+                    }}</span>
                   </SidebarMenuButton>
+                  <SidebarMenuBadge v-if="item.count"
+                    >{{ item.count
+                    }}<span class="sr-only"> {{ item.word }}</span>
+                  </SidebarMenuBadge>
                 </SidebarMenuItem>
               </SidebarMenu>
             </nav>
@@ -192,32 +254,78 @@ const toggleTheme = () => save({ theme: dark.value ? 'light' : 'dark' })
       <SidebarFooter
         class="tabular gap-1 p-4 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden"
       >
-        <p class="flex justify-between">
-          <span>CPU</span
-          ><span class="font-medium text-foreground">{{
-            percent(overview?.cpu)
-          }}</span>
-        </p>
-        <p class="flex justify-between">
-          <span>Memory</span
-          ><span class="font-medium text-foreground">{{
-            percent(
-              overview?.memory
-                ? (100 * overview.memory.used) / overview.memory.total
-                : null,
-            )
-          }}</span>
-        </p>
+        <template v-if="onHub">
+          <template v-if="usable">
+            <p>{{ online }} of {{ machines.length }} machines online</p>
+            <p class="truncate">Signed in as {{ session?.name }}</p>
+          </template>
+          <p v-else>
+            {{ link?.address ? 'Not signed in' : 'No hub connected' }}
+          </p>
+        </template>
+        <template v-else>
+          <p class="flex justify-between">
+            <span>CPU</span
+            ><span class="font-medium text-foreground">{{
+              percent(overview?.cpu)
+            }}</span>
+          </p>
+          <p class="flex justify-between">
+            <span>Memory</span
+            ><span class="font-medium text-foreground">{{
+              percent(
+                overview?.memory
+                  ? (100 * overview.memory.used) / overview.memory.total
+                  : null,
+              )
+            }}</span>
+          </p>
+        </template>
       </SidebarFooter>
     </Sidebar>
     <SidebarInset class="min-w-0 overflow-hidden">
       <header class="flex h-12 shrink-0 items-center gap-2 border-b px-4">
         <SidebarTrigger class="-ml-1" />
         <Badge v-if="info?.demo" variant="secondary">Sample data</Badge>
-        <p v-if="offline" class="text-destructive" role="status">
+        <p v-if="offline && !onHub" class="text-destructive" role="status">
           Sysvira’s backend isn’t answering. These readings may be old.
         </p>
+        <div v-if="onHub" class="ml-auto flex min-w-0 items-center gap-2">
+          <template v-if="link?.address">
+            <span
+              class="truncate text-[0.8125rem] text-muted-foreground max-md:hidden"
+              >{{ session?.address ?? link.address }}</span
+            >
+            <span
+              v-if="trouble || inside"
+              class="flex shrink-0 items-center gap-1.5 text-[0.8125rem] font-medium"
+              :class="trouble ? 'text-destructive' : 'text-success'"
+              ><component
+                :is="trouble ? CloudOff : CircleCheck"
+                class="size-4"
+                aria-hidden="true"
+              />{{
+                trouble === 'identity'
+                  ? 'Blocked'
+                  : trouble
+                    ? 'Not connected'
+                    : 'Connected'
+              }}</span
+            >
+          </template>
+          <Button v-if="inside" variant="ghost" size="sm" @click="openInBrowser"
+            ><ExternalLink aria-hidden="true" />Open in browser</Button
+          >
+          <Button
+            v-if="inside && !session?.demo"
+            variant="ghost"
+            size="sm"
+            @click="leave"
+            ><LogOut aria-hidden="true" />Sign out</Button
+          >
+        </div>
         <Button
+          v-else
           variant="outline"
           size="sm"
           class="ml-auto w-52 justify-start text-muted-foreground"
@@ -227,6 +335,7 @@ const toggleTheme = () => save({ theme: dark.value ? 'light' : 'dark' })
           ></Button
         >
         <Button
+          v-if="!onHub"
           variant="ghost"
           size="icon-sm"
           aria-label="Compact window"
@@ -248,9 +357,10 @@ const toggleTheme = () => save({ theme: dark.value ? 'light' : 'dark' })
         ref="content"
         tabindex="-1"
         class="min-h-0 flex-1 p-5 outline-none"
-        :class="current.scroll ? 'overflow-auto' : 'overflow-hidden'"
+        :class="onHub || current.scroll ? 'overflow-auto' : 'overflow-hidden'"
       >
-        <component :is="current.view" :key="page" />
+        <HubView v-if="onHub" />
+        <component :is="current.view" v-else :key="page" />
       </div>
     </SidebarInset>
     <CommandDialog
@@ -275,6 +385,9 @@ const toggleTheme = () => save({ theme: dark.value ? 'light' : 'dark' })
             }}<CommandShortcut
               >Alt {{ index + 1 }}</CommandShortcut
             ></CommandItem
+          >
+          <CommandItem value="hub" @select="run(() => showHub())"
+            ><Server aria-hidden="true" />Hub</CommandItem
           >
         </CommandGroup>
         <CommandGroup heading="Actions">

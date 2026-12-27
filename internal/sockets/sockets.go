@@ -25,6 +25,9 @@ type Socket struct {
 	Process    string `json:"process"`
 	User       string `json:"user"`
 	FirstSeen  int64  `json:"firstSeen"`
+	// Down and Up are bytes a second, or nil when the system doesn't say.
+	Down *float64 `json:"down"`
+	Up   *float64 `json:"up"`
 }
 
 func (s Socket) Listening() bool { return s.State == "listening" }

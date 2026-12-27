@@ -9,7 +9,11 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   // The app loads from disk, so one larger file is fine.
-  build: { chunkSizeWarningLimit: 1000 },
+  // The hub's web interface is a second page that never loads the bindings.
+  build: {
+    chunkSizeWarningLimit: 1000,
+    rolldownOptions: { input: ['index.html', 'hub.html'] },
+  },
   server: {
     host: '127.0.0.1',
     // Wails proxies this exact port. A silent fallback would leave its webview disconnected.

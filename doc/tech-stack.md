@@ -14,7 +14,9 @@ Taken from `go.mod`, `frontend/package.json`, `docker/` and the workflows. `go.s
 | `github.com/wailsapp/wails/v3` | v3.1.0 |
 | `github.com/yusufpapurcu/wmi` | v1.2.4 |
 | `go.yaml.in/yaml/v3` | v3.0.5 |
-| `golang.org/x/sys` | v0.48.0 |
+| `golang.org/x/sys` | v0.51.0 |
+| `golang.org/x/term` | v0.49.0 |
+| `modernc.org/sqlite` | v1.64.0 |
 
 ## Interface
 
@@ -65,4 +67,5 @@ Taken from `go.mod`, `frontend/package.json`, `docker/` and the workflows. `go.s
 
 - **uPlot** draws the charts. A minimal line chart took 53 KB minified, against 508 KB with Apache ECharts 6.1.0.
 - **Row windowing and the treemap** are about 100 lines of project code, which saves two dependencies.
+- **modernc.org/sqlite** stores the hub's history. It needs no C compiler, so the hub stays one file for every system.
 - **Ubuntu 24.04** is the build system for Linux, because programs built there also run on newer systems.

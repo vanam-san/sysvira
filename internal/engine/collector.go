@@ -18,6 +18,7 @@ type Collector interface {
 	Processes(context.Context) monitor.Processes
 	Hardware(context.Context) monitor.Hardware
 	Sockets(context.Context, sockets.Owner) sockets.List
+	Traffic(context.Context) (sockets.Traffic, domain.Status)
 	Services(context.Context) inventory.Group
 	Inventory(context.Context) inventory.Inventory
 	Health(context.Context) ([]monitor.DiskHealth, domain.Status)
@@ -37,6 +38,9 @@ func (Live) Processes(ctx context.Context) monitor.Processes { return monitor.Re
 func (Live) Hardware(ctx context.Context) monitor.Hardware   { return monitor.ReadHardware(ctx) }
 func (Live) Sockets(ctx context.Context, owner sockets.Owner) sockets.List {
 	return sockets.Read(ctx, owner)
+}
+func (Live) Traffic(ctx context.Context) (sockets.Traffic, domain.Status) {
+	return sockets.ReadTraffic(ctx)
 }
 func (Live) Services(ctx context.Context) inventory.Group      { return inventory.Services(ctx) }
 func (Live) Inventory(ctx context.Context) inventory.Inventory { return inventory.Read(ctx) }

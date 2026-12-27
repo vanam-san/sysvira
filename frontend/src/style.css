@@ -86,6 +86,13 @@
   --chart-3: #0f8074;
   --chart-4: #b45f06;
   --chart-5: #b83280;
+  /* Apps in stacked charts. The order keeps neighbours apart. */
+  --app-1: #257de0;
+  --app-2: #f47230;
+  --app-3: #00b894;
+  --app-4: #f2a600;
+  --app-5: #ee7fac;
+  --app-other: #75868a;
   --radius: 0.625rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #2b3a3a;
@@ -124,6 +131,12 @@
   --chart-3: #4fcdbd;
   --chart-4: #f0a553;
   --chart-5: #f284ba;
+  --app-1: #338ced;
+  --app-2: #e76624;
+  --app-3: #00a888;
+  --app-4: #d28e05;
+  --app-5: #e24d8b;
+  --app-other: #a3b1b3;
   --sidebar: #111819;
   --sidebar-foreground: #c6d2d1;
   --sidebar-primary: #5fd3c4;

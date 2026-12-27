@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/vanam-san/sysvira/internal/apps"
 	"github.com/vanam-san/sysvira/internal/config"
 	"github.com/vanam-san/sysvira/internal/domain"
 )
@@ -69,6 +71,22 @@ func TestDemoFillsEveryView(t *testing.T) {
 		if strings.Contains(string(data), `"`+name+`":null`) {
 			t.Errorf("%s is null", name)
 		}
+	}
+}
+
+func TestApps(t *testing.T) {
+	e := New(Options{Settings: config.Defaults(), Collector: NewDemo(), ByApp: true})
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	e.Start(ctx)
+	wait(t, "apps", func() bool {
+		list, status := e.Apps(3)
+		return status.State == domain.Available && slices.ContainsFunc(list[:len(list)-1], func(a apps.App) bool { return a.CPU != nil && a.Network != nil && *a.Network > 0 })
+	})
+	list, _ := e.Apps(3)
+	last := list[len(list)-1]
+	if last.Name != "Other" || last.CPU == nil || last.Network == nil || last.Disk == nil {
+		t.Fatalf("unexpected rest: %+v", last)
 	}
 }
 

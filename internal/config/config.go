@@ -17,24 +17,31 @@ type Rule struct {
 	Notify  bool `yaml:"notify" json:"notify"`
 	// Threshold is a percentage. Rules without a limit ignore it.
 	Threshold int `yaml:"threshold,omitempty" json:"threshold"`
+	// Critical is the percentage at which a warning becomes critical.
+	Critical int `yaml:"critical,omitempty" json:"critical"`
 	// Seconds is how long the threshold must be exceeded.
 	Seconds int `yaml:"seconds,omitempty" json:"seconds"`
 }
 
 type Settings struct {
-	RefreshInterval time.Duration   `yaml:"refresh_interval" json:"-"`
-	RefreshMillis   int64           `yaml:"-" json:"refreshMillis"`
-	Theme           string          `yaml:"theme" json:"theme"`
-	Accent          string          `yaml:"accent" json:"accent"`
-	Density         string          `yaml:"density" json:"density"`
-	Units           string          `yaml:"units" json:"units"`
-	Notifications   bool            `yaml:"notifications" json:"notifications"`
-	ResolveHosts    bool            `yaml:"resolve_hosts" json:"resolveHosts"`
-	CloseToTray     bool            `yaml:"close_to_tray" json:"closeToTray"`
-	Dashboard       []string        `yaml:"dashboard" json:"dashboard"`
-	WatchFolders    []string        `yaml:"watch_folders" json:"watchFolders"`
-	Rules           map[string]Rule `yaml:"rules" json:"rules"`
-	Path            string          `yaml:"-" json:"path"`
+	RefreshInterval time.Duration `yaml:"refresh_interval" json:"-"`
+	RefreshMillis   int64         `yaml:"-" json:"refreshMillis"`
+	Theme           string        `yaml:"theme" json:"theme"`
+	Accent          string        `yaml:"accent" json:"accent"`
+	Density         string        `yaml:"density" json:"density"`
+	Units           string        `yaml:"units" json:"units"`
+	Notifications   bool          `yaml:"notifications" json:"notifications"`
+	ResolveHosts    bool          `yaml:"resolve_hosts" json:"resolveHosts"`
+	CloseToTray     bool          `yaml:"close_to_tray" json:"closeToTray"`
+	// Notifications from the hub that the app is connected to, if any.
+	HubRequests bool `yaml:"hub_requests" json:"hubRequests"`
+	HubAlerts   bool `yaml:"hub_alerts" json:"hubAlerts"`
+	// HubFirst shows the hub at every start.
+	HubFirst     bool            `yaml:"hub_first" json:"hubFirst"`
+	Dashboard    []string        `yaml:"dashboard" json:"dashboard"`
+	WatchFolders []string        `yaml:"watch_folders" json:"watchFolders"`
+	Rules        map[string]Rule `yaml:"rules" json:"rules"`
+	Path         string          `yaml:"-" json:"path"`
 }
 
 // Cards lists every dashboard card in its default order.
@@ -49,14 +56,16 @@ func Defaults() Settings {
 		Density:         "comfortable",
 		Units:           "binary",
 		Notifications:   true,
+		HubRequests:     true,
+		HubAlerts:       true,
 		Dashboard:       slices.Clone(Cards),
 		WatchFolders:    []string{},
 		Rules: map[string]Rule{
 			"process":  {Enabled: true},
-			"high_cpu": {Enabled: true, Notify: true, Threshold: 90, Seconds: 60},
-			"high_mem": {Enabled: true, Notify: true, Threshold: 90, Seconds: 30},
-			"disk":     {Enabled: true, Notify: true, Threshold: 90},
-			"battery":  {Enabled: true, Notify: true, Threshold: 20},
+			"high_cpu": {Enabled: true, Notify: true, Threshold: 90, Critical: 98, Seconds: 60},
+			"high_mem": {Enabled: true, Notify: true, Threshold: 90, Critical: 97, Seconds: 30},
+			"disk":     {Enabled: true, Notify: true, Threshold: 90, Critical: 97},
+			"battery":  {Enabled: true, Notify: true, Threshold: 20, Critical: 10},
 			"network":  {Enabled: true},
 			"port":     {Enabled: true},
 			"drive":    {Enabled: true},
@@ -141,9 +150,15 @@ func (s Settings) Normalize() Settings {
 		}
 	}
 	s.WatchFolders = folders
-	rules := make(map[string]Rule, len(d.Rules))
-	for name, fallback := range d.Rules {
-		rule, ok := s.Rules[name]
+	s.Rules = CheckRules(s.Rules, d.Rules)
+	return s
+}
+
+// CheckRules returns every rule in defaults, with invalid limits replaced.
+func CheckRules(given, defaults map[string]Rule) map[string]Rule {
+	rules := make(map[string]Rule, len(defaults))
+	for name, fallback := range defaults {
+		rule, ok := given[name]
 		if !ok {
 			rule = fallback
 		}
@@ -153,10 +168,20 @@ func (s Settings) Normalize() Settings {
 		if fallback.Seconds > 0 && (rule.Seconds < 1 || rule.Seconds > 3600) {
 			rule.Seconds = fallback.Seconds
 		}
+		if fallback.Critical > 0 {
+			if rule.Critical < 1 || rule.Critical > 100 {
+				rule.Critical = fallback.Critical
+			}
+			// Critical can't come before the warning. A battery counts down.
+			if name == "battery" {
+				rule.Critical = min(rule.Critical, rule.Threshold)
+			} else {
+				rule.Critical = max(rule.Critical, rule.Threshold)
+			}
+		}
 		rules[name] = rule
 	}
-	s.Rules = rules
-	return s
+	return rules
 }
 
 // Save writes settings atomically so a crash can't leave a partial file.

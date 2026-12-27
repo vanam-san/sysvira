@@ -3,7 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import uPlot from 'uplot'
 import { useElementSize } from '@vueuse/core'
 import { time } from '@/lib/format'
-import { dark } from '@/lib/store'
+import { dark } from '@/lib/ui'
 
 export interface Line {
   label: string

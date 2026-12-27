@@ -1,0 +1,23 @@
+# The terminal app, hub and agent for machines without a desktop.
+name: sysvira-server
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: utils
+priority: optional
+maintainer: vanam-san <vanam-san@users.noreply.github.com>
+vendor: vanam-san
+homepage: https://github.com/vanam-san/sysvira
+license: MIT
+description: |
+  System monitor for the terminal, with a hub and an agent
+  Shows what this machine is doing in a terminal. Run "sudo sysvira setup" to
+  make it a hub for other machines or an agent of a hub.
+conflicts: [sysvira]
+scripts:
+  postinstall: build/linux/postinstall.sh
+  preremove: build/linux/preremove.sh
+contents:
+  - { src: "${BIN}", dst: /usr/bin/sysvira, expand: true, file_info: { mode: 0755 } }
+  - { src: LICENSE, dst: /usr/share/doc/sysvira-server/copyright, file_info: { mode: 0644 } }
+  - { src: THIRD_PARTY_NOTICES.md, dst: /usr/share/doc/sysvira-server/THIRD_PARTY_NOTICES.md, file_info: { mode: 0644 } }

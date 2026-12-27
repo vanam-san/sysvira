@@ -29,12 +29,29 @@ tasks:
     cmds:
       - '{{.RUN}} sysvira-toolchain:local build/package.sh {{.VERSION}}'
 
+  services:
+    desc: Install the packaged hub and agent in systemd containers and check them (after package, same VERSION)
+    cmds:
+      - bash build/services-test.sh {{.VERSION}}
+
   screens:
     desc: Check every screen for accessibility and layout, and save screenshots
     cmds:
       - '{{.RUN}} sysvira-toolchain:local build/server.sh'
-      - '{{.RUN}} -e HOME=/home/sam sysvira-browser:local frontend/e2e/run.sh light'
-      - '{{.RUN}} -e HOME=/home/sam sysvira-browser:local frontend/e2e/run.sh dark'
+      - task: screens-part
+        vars: { THEME: light }
+      - task: screens-part
+        vars: { THEME: dark }
+  screens-part:
+    internal: true
+    deps:
+      - for: [wide, narrow, app, desk, phone]
+        task: screens-run
+        vars: { THEME: '{{.THEME}}', PART: '{{.ITEM}}' }
+  screens-run:
+    internal: true
+    cmds:
+      - '{{.RUN}} -e HOME=/home/sam sysvira-browser:local frontend/e2e/run.sh {{.THEME}} {{.PART}}'
 
   screenshots:
     desc: Check every screen, then refresh the README images in docs/screenshots

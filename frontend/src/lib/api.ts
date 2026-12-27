@@ -36,11 +36,13 @@ export type InventoryItem = Inventory['services']['items'][number]
 export type Health = Result<typeof service.Health>
 export type Timeline = Result<typeof service.Timeline>
 export type TimelineEvent = Timeline['events'][number]
+export type Alert = Result<typeof service.Alerts>[number]
 export type Status = ProcessList['status']
 export type Rule = {
   enabled: boolean
   notify: boolean
   threshold: number
+  critical: number
   seconds: number
 }
 export type Settings = Omit<Result<typeof service.Settings>, 'rules'> & {
@@ -51,6 +53,8 @@ export type Listing = Result<typeof service.ListFolder>
 export type Entry = Listing['entries'][number]
 export type Findings = Result<typeof service.Findings>
 export type Duplicates = Result<typeof service.Duplicates>
+export type HubConnection = Result<typeof service.Hub>
+export type HubLink = Result<typeof service.HubLink>
 export type SavedScan = Result<typeof service.SavedScans>[number]
 export type Change = Result<typeof service.CompareScans>[number]
 
@@ -58,6 +62,22 @@ const call = <T>(work: PromiseLike<unknown>) => work as Promise<T>
 
 export const api = {
   info: () => call<AppInfo>(service.Info()),
+  hub: () => call<HubConnection>(service.Hub()),
+  shareWithHub: (shares: HubConnection['status']['shares']) =>
+    call<void>(service.ShareWithHub(shares)),
+  leaveHub: () => call<void>(service.LeaveHub()),
+  hubLink: () => call<HubLink>(service.HubLink()),
+  lookAtHub: (address: string) =>
+    call<{ address: string; fingerprint: string }>(service.LookAtHub(address)),
+  trustHub: (address: string, fingerprint: string) =>
+    call<void>(service.TrustHub(address, fingerprint)),
+  forgetHub: () => call<void>(service.ForgetHub()),
+  hubRequest: (method: string, path: string, body: string) =>
+    call<{ status: number; body: string }>(
+      service.HubRequest(method, path, body),
+    ),
+  openHubInBrowser: () => call<void>(service.OpenHubInBrowser()),
+  startWithHub: () => call<boolean>(service.StartWithHub()),
   overview: (minutes: number) => call<Overview>(service.Overview(minutes)),
   processes: () => call<ProcessList>(service.Processes()),
   inspect: (pid: number, started: number) =>
@@ -76,6 +96,10 @@ export const api = {
   health: () => call<Health>(service.Health()),
   timeline: () => call<Timeline>(service.Timeline()),
   clearEvents: () => call<void>(service.ClearEvents()),
+  alerts: () => call<Alert[]>(service.Alerts()),
+  acknowledge: (id: number, note: string, againMinutes: number) =>
+    call<Alert>(service.Acknowledge(id, note, againMinutes)),
+  testAlert: () => call<Alert>(service.TestAlert()),
   settings: () => call<Settings>(service.Settings()),
   saveSettings: (settings: Settings) =>
     call<Settings>(service.SaveSettings(settings as never)),

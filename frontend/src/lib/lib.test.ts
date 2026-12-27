@@ -3,12 +3,26 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./api', () => ({ api: {} }))
 const { bytes, duration, percent, rate } = await import('./format')
-const { settings } = await import('./store')
+const { look } = await import('./ui')
 const { arrange } = await import('./tree')
+const { compareVersions } = await import('./version')
 const { treemap } = await import('./treemap')
 type Row = Parameters<typeof arrange>[0][number]
 
-afterEach(() => (settings.value = undefined))
+afterEach(() => (look.units = 'binary'))
+
+describe('versions', () => {
+  it.each([
+    ['2.0.0', '2.0.4', 'same'],
+    ['2.1.0', '2.0.0', 'newer'],
+    ['2.0.0', '2.1.0', 'older'],
+    ['3.0.0', '2.9.0', 'incompatible'],
+    ['dev', '2.0.0', 'same'],
+    [undefined, '2.0.0', 'same'],
+  ])('compares hub %s with app %s', (hub, app, want) =>
+    expect(compareVersions(hub, app)).toBe(want),
+  )
+})
 
 describe('format', () => {
   it('never shows missing readings as zero', () => {
@@ -20,7 +34,7 @@ describe('format', () => {
   })
   it('follows the unit setting', () => {
     expect(bytes(1536)).toBe('1.5 KiB')
-    settings.value = { units: 'decimal' } as typeof settings.value
+    look.units = 'decimal'
     expect(bytes(1500)).toBe('1.5 kB')
     expect(bytes(-2_000_000)).toBe('−2.0 MB')
   })

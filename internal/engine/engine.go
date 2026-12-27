@@ -12,6 +12,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/vanam-san/sysvira/internal/alerts"
+	"github.com/vanam-san/sysvira/internal/apps"
 	"github.com/vanam-san/sysvira/internal/config"
 	"github.com/vanam-san/sysvira/internal/disk"
 	"github.com/vanam-san/sysvira/internal/domain"
@@ -30,6 +32,7 @@ const (
 	socketsEvery       = 5 * time.Second
 	foldersEvery       = 10 * time.Minute
 	saveEvery          = time.Minute
+	alertsEvery        = 5 * time.Second
 )
 
 type Options struct {
@@ -40,16 +43,22 @@ type Options struct {
 	// OnEvent is called for every recorded event. notify is true when the
 	// user's rules ask for a desktop notification.
 	OnEvent func(event domain.Event, notify bool)
+	// ByApp also measures network traffic for each connection. On Windows that
+	// needs an administrator and turns on a counter for each connection.
+	ByApp bool
 }
 
 type Engine struct {
 	collector Collector
 	onEvent   func(domain.Event, bool)
 	store     *events.Store
+	alerts    *alerts.Tracker
 	dataDir   string
 	resolver  sockets.Resolver
 	history   sockets.History
 	services  chan struct{}
+	byApp     bool
+	meter     sockets.Meter
 
 	mu        sync.RWMutex
 	settings  config.Settings
@@ -63,6 +72,7 @@ type Engine struct {
 	processes monitor.Processes
 	perPID    map[int32]*processHistory
 	sockets   sockets.List
+	traffic   domain.Status
 	sources   map[string]domain.Status
 	series    Series
 	seeded    bool // sample history is waiting for the first complete live sample
@@ -103,12 +113,13 @@ func New(options Options) *Engine {
 	}
 	e := &Engine{
 		collector: options.Collector, onEvent: options.OnEvent, dataDir: options.DataDir, settings: options.Settings.Normalize(),
-		services: make(chan struct{}, 1), perPID: map[int32]*processHistory{}, sources: map[string]domain.Status{},
+		byApp: options.ByApp, services: make(chan struct{}, 1), perPID: map[int32]*processHistory{}, sources: map[string]domain.Status{},
 		sockets: sockets.List{Rows: []sockets.Socket{}},
 		series:  Series{Times: []int64{}, CPU: []*float64{}, Memory: []*float64{}, GPU: []*float64{}, Down: []*float64{}, Up: []*float64{}, Read: []*float64{}, Write: []*float64{}},
 	}
-	path := ""
+	path, alertPath := "", ""
 	if options.DataDir != "" {
+		alertPath = filepath.Join(options.DataDir, "alerts.json")
 		path = filepath.Join(options.DataDir, "events.json")
 		e.disk.history.Dir = filepath.Join(options.DataDir, "scans")
 	}
@@ -118,7 +129,12 @@ func New(options Options) *Engine {
 			e.onEvent(event, settings.Notifications && settings.Rules[event.Kind].Notify && event.Severity != domain.Info)
 		}
 	})
-	e.detector = events.Detector{Emit: e.store.Add, Rules: func() map[string]config.Rule { return e.Settings().Rules }}
+	e.alerts = alerts.New(alertPath, e.onAlert)
+	e.detector = events.Detector{
+		Emit: e.store.Add, Rules: func() map[string]config.Rule { return e.Settings().Rules },
+		Alert:   func(s alerts.Signal) { e.alerts.Observe("", s, time.Now()) },
+		Present: func(kind string, targets map[string]bool) { e.alerts.Present("", kind, targets, time.Now()) },
+	}
 	return e
 }
 
@@ -126,6 +142,7 @@ func New(options Options) *Engine {
 func (e *Engine) Start(ctx context.Context) {
 	if demo, ok := e.collector.(*Demo); ok {
 		e.series, e.seeded = demo.past(), true
+		demo.pastAlerts(e.alerts)
 	}
 	go e.every(ctx, func() time.Duration { return e.Settings().RefreshInterval }, e.sampleMetrics)
 	go e.every(ctx, fixed(hostEvery), e.sampleHost)
@@ -134,6 +151,7 @@ func (e *Engine) Start(ctx context.Context) {
 	go e.every(ctx, fixed(socketsEvery), e.sampleSockets)
 	go e.every(ctx, fixed(foldersEvery), e.sampleFolders)
 	go e.every(ctx, fixed(saveEvery), func(context.Context) { e.save() })
+	go e.every(ctx, fixed(alertsEvery), func(context.Context) { e.alerts.Tick(time.Now()) })
 	go e.watchServices(ctx)
 	e.collector.Watch(ctx, events.Hooks{
 		Emit: func(event domain.Event) {
@@ -189,7 +207,35 @@ func (e *Engine) report(source string, status domain.Status) {
 // Stop saves the timeline.
 func (e *Engine) Stop() { e.save() }
 
-func (e *Engine) save() { _ = e.store.Save() }
+func (e *Engine) save() {
+	_ = e.store.Save()
+	_ = e.alerts.Save()
+}
+
+// onAlert notifies about reminders and tests. A new or worse problem already
+// notifies through its event.
+func (e *Engine) onAlert(alert alerts.Alert, reason alerts.Reason) {
+	test := alert.Kind == "test" && reason == alerts.Opened
+	if e.onEvent == nil || reason != alerts.Reminder && !test {
+		return
+	}
+	settings := e.Settings()
+	event := domain.Event{Time: time.Now().UnixMilli(), Severity: alert.Severity, Category: "Alerts", Source: "Sysvira", Kind: alert.Kind, Title: alert.Title, Detail: alert.Detail, Target: alert.Target}
+	if !test {
+		event.Title = "Still open: " + alert.Title
+	}
+	e.onEvent(event, settings.Notifications && (test || settings.Rules[alert.Kind].Notify))
+}
+
+// Alerts returns active alerts first, then resolved ones.
+func (e *Engine) Alerts() []alerts.Alert { return e.alerts.List() }
+
+func (e *Engine) Acknowledge(id uint64, note string, again time.Duration) (alerts.Alert, error) {
+	return e.alerts.Acknowledge(id, "", note, again, time.Now())
+}
+
+// TestAlert opens an alert that ends by itself, to check notifications.
+func (e *Engine) TestAlert() alerts.Alert { return e.alerts.Test("", "Sysvira", time.Now()) }
 
 func (e *Engine) Settings() config.Settings {
 	e.mu.RLock()
@@ -206,6 +252,11 @@ func (e *Engine) UpdateSettings(settings config.Settings) (config.Settings, erro
 	e.mu.Lock()
 	e.settings = settings
 	e.mu.Unlock()
+	for kind, rule := range settings.Rules {
+		if !rule.Enabled {
+			e.alerts.Disable("", kind, time.Now())
+		}
+	}
 	if e.dataDir == "" {
 		return settings, nil
 	}
@@ -401,8 +452,15 @@ func (e *Engine) sampleSockets(ctx context.Context) {
 		return
 	}
 	e.history.Update(now.Rows, time.Now())
+	var status domain.Status
+	if e.byApp {
+		var traffic sockets.Traffic
+		if traffic, status = e.collector.Traffic(ctx); status.State == domain.Available {
+			e.meter.Update(now.Rows, traffic, time.Now())
+		}
+	}
 	e.mu.Lock()
-	e.sockets = now
+	e.sockets, e.traffic = now, status
 	e.mu.Unlock()
 	// Names aren't known until processes were read once.
 	if len(owners) > 0 && now.Status.State != domain.Unavailable {
@@ -437,6 +495,28 @@ func (e *Engine) watchServices(ctx context.Context) {
 		case <-e.services:
 		}
 	}
+}
+
+// Apps returns the biggest apps and what the rest use. The status says whether
+// network traffic could be measured.
+func (e *Engine) Apps(each int) ([]apps.App, domain.Status) {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	down, up := sum(e.networks)
+	read, write := sum(e.disks)
+	totals := apps.Totals{CPU: e.cpu, Network: both(down, up), Disk: both(read, write)}
+	if e.metrics.Total > 0 {
+		totals.Memory = domain.Ptr(float64(e.metrics.Used))
+	}
+	measured := e.traffic.State == domain.Available
+	return apps.Top(apps.Group(e.processes.Rows, len(e.metrics.CoreNames), e.sockets.Rows, measured), totals, each), e.traffic
+}
+
+func both(a, b *float64) *float64 {
+	if a == nil || b == nil {
+		return nil
+	}
+	return domain.Ptr(*a + *b)
 }
 
 // HostView describes the computer.
@@ -522,7 +602,7 @@ func (e *Engine) Overview(minutes int) Overview {
 		view.Swap = &domain.Usage{Used: e.metrics.Swap.Used, Total: e.metrics.Swap.Total}
 	}
 	if e.processes.Ready {
-		view.Processes = &e.processes.Count
+		view.Processes = domain.Ptr(e.processes.Count)
 	}
 	for _, item := range e.host.Volumes {
 		view.Volumes = append(view.Volumes, VolumeView{Name: item.Name, Type: item.Type, Usage: domain.Usage{Used: item.Usage.Used, Total: item.Usage.Total}, Inodes: item.Inodes, ReadOnly: item.ReadOnly, Status: item.Status})
@@ -728,3 +808,11 @@ func (e *Engine) ClearEvents() { e.store.Clear() }
 
 // AddEvent records an event from the app itself.
 func (e *Engine) AddEvent(event domain.Event) { e.store.Add(event) }
+
+// Services lists services only.
+func (e *Engine) Services(ctx context.Context) inventory.Group { return e.collector.Services(ctx) }
+
+// DiskHealth reads each drive's own verdict. It can take a few seconds.
+func (e *Engine) DiskHealth(ctx context.Context) ([]monitor.DiskHealth, domain.Status) {
+	return e.collector.Health(ctx)
+}

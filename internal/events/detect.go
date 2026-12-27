@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/vanam-san/sysvira/internal/alerts"
 	"github.com/vanam-san/sysvira/internal/config"
 	"github.com/vanam-san/sysvira/internal/domain"
 	"github.com/vanam-san/sysvira/internal/inventory"
@@ -18,22 +19,27 @@ import (
 type Detector struct {
 	Emit  func(domain.Event)
 	Rules func() map[string]config.Rule
+	// Alert receives the state of each alert condition after every reading.
+	Alert func(alerts.Signal)
+	// Present receives everything of a kind that exists now, so alerts about
+	// removed drives and services can end.
+	Present func(kind string, targets map[string]bool)
 
 	processes  map[int32]monitor.Process
 	interfaces map[string]monitor.Interface
 	ports      map[string]sockets.Socket
 	volumes    map[string]monitor.Volume
-	full       map[string]bool
+	full       map[string]domain.Severity
 	services   map[string]inventory.Item
 	battery    *monitor.Battery
-	batteryLow bool
+	batteryLow domain.Severity
 	high       map[string]*exceeded
 	folders    map[string]uint64
 }
 
 type exceeded struct {
 	since    time.Time
-	reported bool
+	reported domain.Severity
 }
 
 // maxPerTick stops a build or script from flooding the timeline.
@@ -44,6 +50,19 @@ func (d *Detector) emit(severity domain.Severity, category, kind, title, detail,
 		return
 	}
 	d.Emit(domain.Event{Severity: severity, Category: category, Source: "Sysvira", Kind: kind, Title: title, Detail: detail, Target: target, PID: pid})
+}
+
+// signal reports a condition's state. Rules that are off never raise alerts.
+func (d *Detector) signal(s alerts.Signal) {
+	if d.Alert != nil && (!s.Active || d.Rules()[s.Kind].Enabled) {
+		d.Alert(s)
+	}
+}
+
+func (d *Detector) present(kind string, targets map[string]bool) {
+	if d.Present != nil {
+		d.Present(kind, targets)
+	}
 }
 
 func (d *Detector) Processes(rows []monitor.Process) {
@@ -90,14 +109,20 @@ func (d *Detector) Load(kind, label string, percent *float64, top string, now ti
 	if d.high == nil {
 		d.high = map[string]*exceeded{}
 	}
+	if !rule.Enabled {
+		delete(d.high, kind)
+		return
+	}
 	if percent == nil {
 		return
 	}
 	current := d.high[kind]
 	if *percent < float64(rule.Threshold) {
-		if current != nil && current.reported {
-			d.emit(domain.Info, "Performance", kind, label+" use is back to normal", fmt.Sprintf("Now %.0f%%", *percent), label, 0)
+		back := fmt.Sprintf("Now %.0f%%", *percent)
+		if current != nil && current.reported != "" {
+			d.emit(domain.Info, "Performance", kind, label+" use is back to normal", back, label, 0)
 		}
+		d.signal(alerts.Signal{Kind: kind, Target: label, Detail: back})
 		delete(d.high, kind)
 		return
 	}
@@ -105,14 +130,23 @@ func (d *Detector) Load(kind, label string, percent *float64, top string, now ti
 		current = &exceeded{since: now}
 		d.high[kind] = current
 	}
-	if held := now.Sub(current.since); !current.reported && held >= time.Duration(rule.Seconds)*time.Second {
-		current.reported = true
-		detail := fmt.Sprintf("Above %d%% for %s", rule.Threshold, domain.Span(held))
-		if top != "" {
-			detail += ". Highest: " + top
-		}
-		d.emit(domain.Warning, "Performance", kind, label+" use is high", detail, label, 0)
+	held := now.Sub(current.since)
+	if held < time.Duration(rule.Seconds)*time.Second {
+		return
 	}
+	severity, title := domain.Warning, label+" use is high"
+	if current.reported == domain.Critical || rule.Critical > 0 && *percent >= float64(rule.Critical) {
+		severity, title = domain.Critical, label+" use is critical"
+	}
+	detail := fmt.Sprintf("Above %d%% for %s", rule.Threshold, domain.Span(held))
+	if top != "" {
+		detail += ". Highest: " + top
+	}
+	if current.reported != severity {
+		current.reported = severity
+		d.emit(severity, "Performance", kind, title, detail, label, 0)
+	}
+	d.signal(alerts.Signal{Active: true, Kind: kind, Target: label, Severity: severity, Title: title, Detail: detail, Value: percent})
 }
 
 func (d *Detector) Interfaces(rows []monitor.Interface) {
@@ -172,34 +206,44 @@ func (d *Detector) Ports(rows []sockets.Socket) {
 }
 
 func (d *Detector) Volumes(rows []monitor.Volume) {
-	limit := float64(d.Rules()["disk"].Threshold)
-	if d.full == nil {
-		d.full = map[string]bool{}
+	rule := d.Rules()["disk"]
+	limit := float64(rule.Threshold)
+	if d.full == nil || !rule.Enabled {
+		d.full = map[string]domain.Severity{}
 	}
-	next := make(map[string]monitor.Volume, len(rows))
+	next, names := make(map[string]monitor.Volume, len(rows)), make(map[string]bool, len(rows))
 	for _, row := range rows {
-		next[row.Name] = row
+		next[row.Name], names[row.Name] = row, true
 		if _, ok := d.volumes[row.Name]; !ok && d.volumes != nil {
 			d.emit(domain.Info, "Storage", "drive", row.Name+" was connected", "", row.Name, 0)
 		}
-		if row.Usage.Total == 0 || row.ReadOnly {
+		if row.Usage.Total == 0 || row.ReadOnly || !rule.Enabled {
 			continue
 		}
 		percent := 100 * float64(row.Usage.Used) / float64(row.Usage.Total)
+		now := fmt.Sprintf("Now %.0f%% full", percent)
 		switch {
-		case percent >= limit && !d.full[row.Name]:
-			d.full[row.Name] = true
+		case percent >= limit:
 			severity := domain.Warning
-			if percent >= 97 {
+			if d.full[row.Name] == domain.Critical || rule.Critical > 0 && percent >= float64(rule.Critical) {
 				severity = domain.Critical
 			}
-			d.emit(severity, "Storage", "disk", fmt.Sprintf("%s is %.0f%% full", row.Name, percent), "", row.Name, 0)
+			title := fmt.Sprintf("%s is %.0f%% full", row.Name, percent)
+			if d.full[row.Name] != severity {
+				d.full[row.Name] = severity
+				d.emit(severity, "Storage", "disk", title, "", row.Name, 0)
+			}
+			d.signal(alerts.Signal{Active: true, Kind: "disk", Target: row.Name, Severity: severity, Title: title, Detail: domain.Bytes(row.Usage.Total-row.Usage.Used) + " free", Value: &percent})
 		// The gap stops repeated events when use hovers at the limit.
-		case percent < limit-2 && d.full[row.Name]:
-			delete(d.full, row.Name)
-			d.emit(domain.Info, "Storage", "disk", row.Name+" has free space again", fmt.Sprintf("Now %.0f%% full", percent), row.Name, 0)
+		case percent < limit-2:
+			if d.full[row.Name] != "" {
+				delete(d.full, row.Name)
+				d.emit(domain.Info, "Storage", "disk", row.Name+" has free space again", now, row.Name, 0)
+			}
+			d.signal(alerts.Signal{Kind: "disk", Target: row.Name, Detail: now})
 		}
 	}
+	d.present("disk", names)
 	for name := range d.volumes {
 		if _, ok := next[name]; !ok {
 			delete(d.full, name)
@@ -220,14 +264,22 @@ func (d *Detector) Battery(now monitor.Battery) {
 		}
 		d.emit(domain.Info, "Power", "power", title, "", "Battery", 0)
 	}
-	if now.Percent != nil {
-		limit := float64(d.Rules()["battery"].Threshold)
-		if *now.Percent <= limit && !now.PluggedIn && !d.batteryLow {
-			d.batteryLow = true
-			d.emit(domain.Warning, "Power", "battery", fmt.Sprintf("Battery is at %.0f%%", *now.Percent), "", "Battery", 0)
-		}
-		if now.PluggedIn || *now.Percent > limit+3 {
-			d.batteryLow = false
+	if rule := d.Rules()["battery"]; now.Percent != nil && rule.Enabled {
+		text := fmt.Sprintf("Battery is at %.0f%%", *now.Percent)
+		switch {
+		case *now.Percent <= float64(rule.Threshold) && !now.PluggedIn:
+			severity := domain.Warning
+			if d.batteryLow == domain.Critical || *now.Percent <= float64(rule.Critical) {
+				severity = domain.Critical
+			}
+			if d.batteryLow != severity {
+				d.batteryLow = severity
+				d.emit(severity, "Power", "battery", text, "", "Battery", 0)
+			}
+			d.signal(alerts.Signal{Active: true, Kind: "battery", Target: "Battery", Severity: severity, Title: text, Detail: "Not charging", Value: now.Percent})
+		case now.PluggedIn || *now.Percent > float64(rule.Threshold)+3:
+			d.batteryLow = ""
+			d.signal(alerts.Signal{Kind: "battery", Target: "Battery", Detail: text})
 		}
 	}
 	d.battery = &now
@@ -237,10 +289,11 @@ func (d *Detector) Services(group inventory.Group) {
 	if len(group.Items) == 0 {
 		return
 	}
-	next := make(map[string]inventory.Item, len(group.Items))
+	next, names := make(map[string]inventory.Item, len(group.Items)), make(map[string]bool, len(group.Items))
 	count := 0
 	for _, item := range group.Items {
-		next[item.ID] = item
+		next[item.ID], names[item.ID] = item, true
+		d.signal(alerts.Signal{Active: item.State == "failed", Kind: "service", Target: item.ID, Severity: domain.Warning, Title: item.Name + " failed", Detail: item.Detail})
 		before, ok := d.services[item.ID]
 		if d.services == nil || count >= maxPerTick || ok && before.State == item.State {
 			continue
@@ -261,6 +314,7 @@ func (d *Detector) Services(group inventory.Group) {
 			d.emit(domain.Info, "Services", "service", item.Name+" was removed", item.Detail, id, 0)
 		}
 	}
+	d.present("service", names)
 	d.services = next
 }
 

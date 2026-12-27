@@ -7,7 +7,7 @@ unformatted="$(gofmt -l cmd internal frontend/embed.go)"
 [ -z "$unformatted" ] || { echo "Run gofmt on: $unformatted"; exit 1; }
 build/frontend.sh
 echo "== frontend"
-(cd frontend && bunx prettier --check index.html src e2e ./*.ts ./*.json ./*.js && bunx eslint . --max-warnings 0 && bunx vitest run)
+(cd frontend && bunx prettier --check index.html hub.html src e2e ./*.ts ./*.json ./*.js && bunx eslint . --max-warnings 0 && bunx vitest run)
 echo "== go"
 go mod verify
 go mod tidy -diff

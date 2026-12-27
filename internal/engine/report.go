@@ -105,14 +105,4 @@ func (r Report) HTML() ([]byte, error) {
 }
 
 // FormatBytes writes a size with binary units.
-func FormatBytes(value uint64) string {
-	if value < 1024 {
-		return fmt.Sprintf("%d B", value)
-	}
-	size, units := float64(value)/1024, []string{"KiB", "MiB", "GiB", "TiB", "PiB", "EiB"}
-	i := 0
-	for ; size >= 1024 && i < len(units)-1; i++ {
-		size /= 1024
-	}
-	return fmt.Sprintf("%.1f %s", size, units[i])
-}
+func FormatBytes(value uint64) string { return domain.Bytes(value) }

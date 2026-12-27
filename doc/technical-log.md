@@ -8,6 +8,21 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Added | `internal/protocol/`, `internal/hub/`, `internal/agent/` | Hub and agents: keys, approval, certificates, history in SQLite, sign-in, web interface, and an agent that shares only what its administrator allows. |
+| Added | `internal/setup/`, `cmd/sysvira/setup.go`, `cmd/sysvira/hub.go`, `cmd/sysvira/agent.go` | Setup, update and removal of the services, and commands for both roles. |
+| Added | `internal/hublink/`, `internal/setup/found.go`, `cmd/sysvira-desktop/{hub,samplehub,hub_test}.go`, `frontend/src/views/Hub*.vue`, `frontend/src/components/{SideSwitch,Fingerprint}.vue`, `frontend/src/lib/{hub,version}.ts`, `frontend/e2e/app.mjs` | The hub inside the desktop app, with notifications, a tray entry and its checks. |
+| Added | `internal/alerts/`, `internal/apps/`, `internal/sockets/traffic*.go`, `internal/monitor/containers*.go` | Alert states, use and traffic by app, and container readings. |
+| Added | `frontend/hub.html`, `frontend/src/hub/`, `frontend/src/lib/ui.ts`, `frontend/src/views/AlertsView.vue`, `frontend/src/components/{AlertList,AlertTest,HubCard,StackChart}.vue` | Hub screens, stacked graphs, the Alerts screen and the hub connection card. |
+| Added | `build/linux/{server.yaml,postinstall.sh,preremove.sh}`, `build/services-test.sh`, `frontend/e2e/{common,hub}.mjs` | Server packages, and checks of the services and hub screens. |
+| Modified | `build/windows/installer.nsi`, `build/linux/nfpm.yaml`, `build/*.sh`, `Taskfile.yml`, `frontend/e2e/{run.sh,screens.mjs,tour.mjs}` | Installer pages for the role, services in packages, and browser checks that run side by side. |
+| Modified | `internal/engine/`, `internal/events/`, `internal/config/`, `internal/domain/`, `internal/sockets/sockets.go`, `cmd/sysvira/main.go`, `cmd/sysvira-desktop/service.go`, `frontend/src/` | Alerts and readings by app in the desktop app. Fixes a data race on the number of processes. |
+| Modified | `go.mod`, `go.sum`, `THIRD_PARTY_NOTICES.md` | SQLite and hidden password input. |
+| Modified | `AGENTS.md`, `SYSTEM_TOOLS_PROJECT_SPEC.md`, `SECURITY.md`, `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `doc/`, `docs/` | Rules, documentation and captures for the hub and agents. |
+
+## 36d3cc2: docs: record the 1.0.0 release
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Modified | `doc/releases.md`, `doc/technical-log.md`, `docs/sysvira-plan.md` | Records the 1.0.0 release. |
 
 ## 46eeb3b: fix(desktop): draw the window when LANG is C.UTF-8

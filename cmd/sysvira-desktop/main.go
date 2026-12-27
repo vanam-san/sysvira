@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -34,14 +35,15 @@ const (
 
 func main() {
 	demo := flag.Bool("demo", false, "show sample data instead of this computer's data")
+	hubFirst := flag.Bool("hub", false, "show the hub first")
 	configPath := flag.String("config", "", "override the settings file")
 	flag.Parse()
-	if err := run(*demo, *configPath); err != nil {
+	if err := run(*demo, *hubFirst, *configPath); err != nil {
 		log.Fatal("sysvira-desktop: ", err)
 	}
 }
 
-func run(demo bool, configPath string) error {
+func run(demo, hubFirst bool, configPath string) error {
 	settings, err := config.Load(configPath)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "sysvira-desktop: using default settings:", err)
@@ -63,6 +65,7 @@ func run(demo bool, configPath string) error {
 		return err
 	}
 	service := NewService(options, demo)
+	service.hubFirst.Store(hubFirst || options.Settings.HubFirst)
 
 	id := "io.github.vanam_san.sysvira"
 	app := application.New(application.Options{
@@ -73,8 +76,14 @@ func run(demo bool, configPath string) error {
 		Services:    []application.Service{application.NewService(service)},
 		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID:               id + map[bool]string{true: ".demo"}[demo],
-			OnSecondInstanceLaunch: func(application.SecondInstanceData) { service.show() },
+			UniqueID: id + map[bool]string{true: ".demo"}[demo],
+			OnSecondInstanceLaunch: func(second application.SecondInstanceData) {
+				if slices.Contains(second.Args, "--hub") {
+					service.showHub("machines")
+					return
+				}
+				service.show()
+			},
 		},
 		Linux:   application.LinuxOptions{ApplicationID: id},
 		Windows: application.WindowsOptions{WebviewUserDataPath: webviewDir(options.DataDir)},
@@ -110,10 +119,24 @@ func addTray(app *application.App, service *Service) {
 	tray.SetTooltip("Sysvira")
 	menu := app.NewMenu()
 	menu.Add("Open Sysvira").OnClick(func(*application.Context) { service.show() })
+	hub := menu.Add("Open the hub").OnClick(func(*application.Context) { service.showHub("machines") })
 	menu.AddSeparator()
 	menu.Add("Quit").OnClick(func(*application.Context) { service.quitting.Store(true); app.Quit() })
 	tray.SetMenu(menu)
 	tray.OnClick(service.show)
+	shown := 0
+	service.onHub = func(waiting int) {
+		if waiting == shown {
+			return
+		}
+		shown = waiting
+		label := "Open the hub"
+		if waiting > 0 {
+			label = fmt.Sprintf("Open the hub (%d)", waiting)
+		}
+		hub.SetLabel(label)
+		menu.Update()
+	}
 	service.onTick = func(text string) { tray.SetTooltip(text) }
 }
 

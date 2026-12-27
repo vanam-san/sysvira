@@ -39,6 +39,13 @@ makensis -V2 -DVERSION="$version" -DVERSION4="$plain.0" -DROOT="$root" -DBIN="$r
 for format in deb rpm; do
   wails3 tool package -name sysvira -format "$format" -config build/linux/nfpm.yaml -out "$stage" > /dev/null
   mv "$stage"/sysvira*."$format" "dist/sysvira-$version-linux-amd64.$format"
+  for ARCH in amd64 arm64; do
+    BIN="$stage/linux/sysvira"
+    [ "$ARCH" = amd64 ] || BIN="$stage/arm64/sysvira"
+    export ARCH BIN
+    wails3 tool package -name sysvira-server -format "$format" -config build/linux/server.yaml -out "$stage" > /dev/null
+    mv "$stage"/sysvira-server*."$format" "dist/sysvira-server-$version-linux-$ARCH.$format"
+  done
 done
 cp LICENSE THIRD_PARTY_NOTICES.md "$stage/"
 tar -czf "dist/sysvira-$version-linux-amd64.tar.gz" -C "$stage" LICENSE THIRD_PARTY_NOTICES.md -C linux sysvira sysvira-desktop

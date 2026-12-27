@@ -1,12 +1,21 @@
 # Building Sysvira
 
-Read [SYSTEM_TOOLS_PROJECT_SPEC.md](SYSTEM_TOOLS_PROJECT_SPEC.md) before changing code. It defines the product and its platforms. There are two programs that share one set of collectors: `sysvira-desktop` (Wails v3 with Vue and shadcn-vue) and `sysvira` (Bubble Tea v2 terminal app and command line).
+Read [SYSTEM_TOOLS_PROJECT_SPEC.md](SYSTEM_TOOLS_PROJECT_SPEC.md) before changing code. It defines the product and its platforms. There are two programs that share one set of collectors: `sysvira-desktop` (Wails v3 with Vue and shadcn-vue) and `sysvira` (Bubble Tea v2 terminal app, command line, hub and agent).
 
 ## Local monitoring parity
 
 - Target the local monitoring capabilities of both htop and Glances. Prioritize htop-style process and thread inspection and Glances-style system-wide visibility, graphs, and local alerts. 
 - Run collectors asynchronously behind interfaces and keep histories and alerts bounded.
-- Keep monitoring local and read-only. Cloud integrations, hosted telemetry, remote agents, process control, and automated remediation are out of scope. Document platform and permission gaps explicitly and verify native collector behavior before claiming parity.
+- Keep monitoring read-only. Cloud integrations, hosted telemetry, process control, and automated remediation are out of scope. Document platform and permission gaps explicitly and verify native collector behavior before claiming parity.
+
+## Hub and agents
+
+- A normal installation opens no port and contacts nothing. Only the hub and agent roles use the network.
+- Agents connect out to the hub. Never add a way for the hub to change, run or update something on an agent.
+- The desktop app is the main place to use a hub, and the browser comes second. Both share `frontend/src/hub`, so check changes there in both.
+- The agent decides what it shares and enforces it. Never send command lines, environment values or file names.
+- Send nothing before a person accepts the agent. Store only hashes of keys, passwords and session tokens, and never log them.
+- Treat everything an agent sends as untrusted: limit sizes and counts, and clean text before storing it.
 
 ## Start here
 

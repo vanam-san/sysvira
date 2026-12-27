@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"runtime"
+	"syscall"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -35,12 +36,16 @@ Commands:
   report [--json]            print a system report without personal details
   version                    print the version
 
+  setup                      choose what this computer does, or update it
+  hub                        run a hub or manage its agents (see sysvira hub)
+  agent                      show or change what is sent (see sysvira agent)
+
 Options:
 `
 
 func main() {
 	logger := log.New(os.Stderr, "sysvira: ", 0)
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, os.Args[1:], os.Stdout, logger); err != nil {
 		logger.Print(err)
@@ -60,6 +65,14 @@ func run(ctx context.Context, args []string, out io.Writer, logger *log.Logger) 
 			return nil
 		}
 		return err
+	}
+	switch flags.Arg(0) {
+	case "hub":
+		return hubCommand(ctx, flags.Args()[1:], out)
+	case "agent":
+		return agentCommand(ctx, flags.Args()[1:], out)
+	case "setup":
+		return setupCommand(ctx, flags.Args()[1:], out)
 	}
 	settings, err := config.Load(*configPath)
 	if err != nil {

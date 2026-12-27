@@ -1,48 +1,65 @@
-import { computed, onScopeDispose, ref, shallowRef, watchEffect } from 'vue'
-import { usePreferredDark } from '@vueuse/core'
-import { toast } from 'vue-sonner'
-import { api, type AppInfo, type Overview, type Settings } from './api'
+import { ref, shallowRef, watch } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+import {
+  api,
+  type Alert,
+  type AppInfo,
+  type Overview,
+  type Settings,
+} from './api'
+import { fail, look } from './ui'
+
+export { dark, fail, offline, poll } from './ui'
 
 export const pages = [
   'overview',
   'processes',
   'disk',
   'network',
+  'alerts',
   'events',
   'startup',
   'settings',
 ] as const
 export type Page = (typeof pages)[number]
 
-const first = location.hash.slice(1) as Page
-export const page = ref<Page>(pages.includes(first) ? first : 'overview')
+/** The screen that was open last, so the app starts there again. */
+const place = useLocalStorage('place', '')
+if (!location.hash && place.value) location.hash = place.value
+const known = (hash: string) => pages.find((p) => hash === `#${p}`)
+export const page = ref<Page>(known(location.hash) ?? 'overview')
+/** The hub's screens have addresses that start with #/. */
+export const side = ref<'pc' | 'hub'>(
+  location.hash.startsWith('#/') ? 'hub' : 'pc',
+)
+window.addEventListener('hashchange', () => {
+  const own = known(location.hash)
+  if (own) page.value = own
+  else if (!location.hash.startsWith('#/')) return
+  side.value = own ? 'pc' : 'hub'
+  place.value = location.hash
+})
 export const compact = ref(false)
 export const info = shallowRef<AppInfo>()
 export const settings = shallowRef<Settings>()
 export const overview = shallowRef<Overview>()
+export const alerts = shallowRef<Alert[]>()
 /** Minutes of history in the overview charts. */
 export const range = ref(5)
-/** Set when the backend can't be reached, so stale numbers aren't trusted. */
-export const offline = ref(false)
 /** Another screen can ask Processes to open one process. */
 export const focusPID = ref<number>()
 
 export function go(next: Page) {
   page.value = next
-  history.replaceState(null, '', `#${next}`)
+  side.value = 'pc'
+  place.value = `#${next}`
+  history.replaceState(null, '', place.value)
 }
 
 export function openProcess(pid: number) {
   if (!pid) return
   focusPID.value = pid
   go('processes')
-}
-
-export function fail(error: unknown) {
-  const text = error instanceof Error ? error.message : String(error)
-  toast.error(
-    text ? text[0].toUpperCase() + text.slice(1) : 'Something went wrong',
-  )
 }
 
 export async function save(change: Partial<Settings>) {
@@ -57,41 +74,12 @@ export async function save(change: Partial<Settings>) {
   }
 }
 
-/** Runs work now and again after each interval, without overlapping calls. */
-export function poll(work: () => Promise<void>, interval: () => number) {
-  let timer = 0
-  let stopped = false
-  const tick = async () => {
-    try {
-      await work()
-      offline.value = false
-    } catch {
-      offline.value = true
-    }
-    if (!stopped) timer = window.setTimeout(tick, interval())
-  }
-  void tick()
-  onScopeDispose(() => {
-    stopped = true
-    clearTimeout(timer)
-  })
-}
-
-const systemDark = usePreferredDark()
-export const dark = computed(() =>
-  settings.value?.theme === 'dark'
-    ? true
-    : settings.value?.theme === 'light'
-      ? false
-      : systemDark.value,
-)
-
-watchEffect(() => {
-  const root = document.documentElement
-  root.classList.toggle('dark', dark.value)
-  root.style.colorScheme = dark.value ? 'dark' : 'light'
-  root.dataset.accent = settings.value?.accent ?? 'teal'
-  root.dataset.density = settings.value?.density ?? 'comfortable'
+watch(settings, (now) => {
+  if (!now) return
+  look.theme = now.theme
+  look.accent = now.accent
+  look.density = now.density
+  look.units = now.units
 })
 
 export async function setCompact(on: boolean) {

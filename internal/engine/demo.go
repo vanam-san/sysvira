@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/vanam-san/sysvira/internal/alerts"
 	"github.com/vanam-san/sysvira/internal/domain"
 	"github.com/vanam-san/sysvira/internal/events"
 	"github.com/vanam-san/sysvira/internal/inventory"
@@ -152,6 +153,19 @@ func (d *Demo) Sockets(_ context.Context, owner sockets.Owner) sockets.List {
 	return list
 }
 
+// Traffic grows for every sample connection, so apps have network use.
+func (d *Demo) Traffic(ctx context.Context) (sockets.Traffic, domain.Status) {
+	t := d.seconds()
+	result := sockets.Traffic{}
+	for i, row := range d.Sockets(ctx, func(int32) (string, string) { return "", "" }).Rows {
+		if id, ok := row.Endpoints(); ok && row.RemoteIP != "" {
+			shift := float64(i)
+			result[id] = sockets.Bytes{In: counter(t, 3.1e5, 0.16, shift), Out: counter(t, 4e4, 0.2, shift), Cookie: 1}
+		}
+	}
+	return result, domain.OK()
+}
+
 func (d *Demo) Services(context.Context) inventory.Group { return d.items().Services }
 
 func (d *Demo) Inventory(context.Context) inventory.Inventory { return d.items() }
@@ -271,4 +285,13 @@ func (d *Demo) past() Series {
 		s.Read, s.Write = append(s.Read, rate(9.4e6, 0.21, 0, 6e5, 0.09, 1)), append(s.Write, rate(3.1e6, 0.17, 2, 1.2e6, 0.12, 3))
 	}
 	return s
+}
+
+// pastAlerts adds an acknowledged and a resolved alert to the live ones.
+func (d *Demo) pastAlerts(tracker *alerts.Tracker) {
+	ago := func(minutes int) int64 { return time.Now().Add(-time.Duration(minutes) * time.Minute).UnixMilli() }
+	tracker.Add(alerts.Alert{Kind: "high_cpu", Target: "CPU", Severity: domain.Warning, Title: "CPU use is high", Detail: "Above 90% for 1 min. Highest: build-runner", State: alerts.Resolved, Started: ago(33), Resolved: ago(29),
+		Steps: []alerts.Step{{Time: ago(33), What: "opened", Note: "Above 90% for 1 min. Highest: build-runner"}, {Time: ago(29), What: "resolved", Note: "Now 41%"}}})
+	tracker.Add(alerts.Alert{Kind: "service", Target: "report", Severity: domain.Warning, Title: "report-export failed", Detail: "Nightly report export", State: alerts.Acknowledged, Started: ago(420), Acknowledged: ago(60), Note: "Waiting for the export folder", Reminded: ago(60),
+		Steps: []alerts.Step{{Time: ago(420), What: "opened", Note: "Nightly report export"}, {Time: ago(60), What: "acknowledged", Note: "Waiting for the export folder"}}})
 }

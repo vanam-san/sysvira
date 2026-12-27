@@ -1,4 +1,4 @@
-import { settings } from './store'
+import { look } from './ui'
 
 const binary = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB']
 const decimal = ['B', 'kB', 'MB', 'GB', 'TB', 'PB']
@@ -8,7 +8,7 @@ export const missing = '—'
 
 export function bytes(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) return missing
-  const base = settings.value?.units === 'decimal' ? 1000 : 1024
+  const base = look.units === 'decimal' ? 1000 : 1024
   const units = base === 1000 ? decimal : binary
   let size = Math.abs(value)
   let unit = 0

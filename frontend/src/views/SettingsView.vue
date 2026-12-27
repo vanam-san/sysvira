@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import HubCard from '@/components/HubCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import Segmented from '@/components/Segmented.vue'
 import { api, type Rule } from '@/lib/api'
@@ -83,7 +84,11 @@ function setRule(name: string, change: Partial<Rule>) {
     },
   })
 }
-function setNumber(name: string, field: 'threshold' | 'seconds', event: Event) {
+function setNumber(
+  name: string,
+  field: 'threshold' | 'critical' | 'seconds',
+  event: Event,
+) {
   const input = event.target as HTMLInputElement
   if (input.checkValidity() && input.value)
     setRule(name, { [field]: Math.round(input.valueAsNumber) })
@@ -115,7 +120,7 @@ const accents = [
 ]
 const keys = [
   ['Ctrl K', 'Find anything'],
-  ['Alt 1–7', 'Switch screens'],
+  ['Alt 1–8', 'Switch screens'],
   ['/', 'Filter the list'],
   ['↑ ↓', 'Move in a table'],
   ['Enter', 'Open the selected row'],
@@ -346,6 +351,19 @@ const keys = [
                         :default-value="settings.rules[name].threshold"
                         @change="setNumber(name, 'threshold', $event)"
                       />{{ unit }}
+                      <template v-if="settings.rules[name].critical"
+                        >, critical
+                        <Input
+                          type="number"
+                          min="1"
+                          max="100"
+                          required
+                          class="h-7 w-14 px-2"
+                          :aria-label="`${label} critical limit`"
+                          :default-value="settings.rules[name].critical"
+                          @change="setNumber(name, 'critical', $event)"
+                        />%</template
+                      >
                       <template v-if="settings.rules[name].seconds"
                         >for
                         <Input
@@ -420,6 +438,7 @@ const keys = [
             >
           </CardContent>
         </Card>
+        <HubCard />
         <Card>
           <CardHeader
             ><CardTitle><h2>System report</h2></CardTitle
@@ -457,7 +476,7 @@ const keys = [
         </Card>
         <p class="px-1 text-xs text-muted-foreground">
           Sysvira {{ info?.version }}. MIT licence. Your data stays on this
-          computer.
+          computer unless you connect it to a hub.
         </p>
       </div>
     </div>

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/vanam-san/sysvira/internal/alerts"
 	"github.com/vanam-san/sysvira/internal/config"
 	"github.com/vanam-san/sysvira/internal/domain"
 	"github.com/vanam-san/sysvira/internal/inventory"
@@ -117,5 +118,47 @@ func TestStoreIsBoundedAndSaved(t *testing.T) {
 	}
 	if got := NewStore(path, nil).List(); len(got) != MaxEvents || got[0].Title != "last" {
 		t.Fatalf("reloaded %d events", len(got))
+	}
+}
+
+func TestAlertsFollowTheReading(t *testing.T) {
+	d, take := newDetector()
+	tracker := alerts.New("", nil)
+	now := time.Unix(1000, 0)
+	d.Alert = func(s alerts.Signal) { tracker.Observe("", s, now) }
+	d.Present = func(kind string, targets map[string]bool) { tracker.Present("", kind, targets, now) }
+	state := func() string {
+		var out []string
+		for _, a := range tracker.List() {
+			out = append(out, a.Kind+" "+string(a.State)+" "+string(a.Severity))
+		}
+		return strings.Join(out, ", ")
+	}
+	volume := func(used uint64) []monitor.Volume {
+		return []monitor.Volume{{Name: "/data", Usage: monitor.Usage{Used: used, Total: 100}}}
+	}
+	for _, step := range []struct {
+		used uint64
+		want string
+	}{{80, ""}, {91, "disk open warning"}, {98, "disk open critical"}, {96, "disk open critical"}, {89, "disk open critical"}, {80, "disk resolved critical"}} {
+		d.Volumes(volume(step.used))
+		if got := state(); got != step.want {
+			t.Fatalf("at %d%%: %q, want %q", step.used, got, step.want)
+		}
+	}
+	expect(t, take(), "/data is 91% full", "/data is 98% full", "/data has free space again")
+	// An alert saved before a restart ends when its drive is gone.
+	tracker.Observe("", alerts.Signal{Active: true, Kind: "disk", Target: "/old", Severity: domain.Warning}, now)
+	d.Volumes(volume(80))
+	if got := state(); got != "disk resolved warning, disk resolved critical" {
+		t.Fatalf("unexpected alerts: %q", got)
+	}
+	d.Services(inventory.Group{Items: []inventory.Item{{ID: "a", Name: "a", State: "failed"}}})
+	if got := state(); !strings.HasPrefix(got, "service open warning") {
+		t.Fatalf("unexpected alerts: %q", got)
+	}
+	d.Services(inventory.Group{Items: []inventory.Item{{ID: "a", Name: "a", State: "running"}}})
+	if got := state(); !strings.HasPrefix(got, "service resolved") {
+		t.Fatalf("unexpected alerts: %q", got)
 	}
 }

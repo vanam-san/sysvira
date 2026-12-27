@@ -13,11 +13,16 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 
+	"github.com/vanam-san/sysvira/internal/agent"
+	"github.com/vanam-san/sysvira/internal/alerts"
 	"github.com/vanam-san/sysvira/internal/config"
 	"github.com/vanam-san/sysvira/internal/disk"
 	"github.com/vanam-san/sysvira/internal/domain"
 	"github.com/vanam-san/sysvira/internal/engine"
+	"github.com/vanam-san/sysvira/internal/hublink"
 	"github.com/vanam-san/sysvira/internal/inventory"
+	"github.com/vanam-san/sysvira/internal/protocol"
+	"github.com/vanam-san/sysvira/internal/setup"
 	"github.com/vanam-san/sysvira/internal/sockets"
 )
 
@@ -33,11 +38,15 @@ type Service struct {
 	quitting atomic.Bool
 	demo     bool
 	onTick   func(string)
+	link     *hublink.Client
+	hubFirst atomic.Bool
+	onHub    func(waiting int)
 }
 
 func NewService(options engine.Options, demo bool) *Service {
 	s := &Service{demo: demo, notifier: notifications.New()}
 	options.OnEvent = s.onEvent
+	s.openLink(options)
 	s.engine = engine.New(options)
 	return s
 }
@@ -46,13 +55,16 @@ func (s *Service) ServiceStartup(ctx context.Context, options application.Servic
 	// The app stays useful when a desktop has no notification service.
 	if err := s.notifier.ServiceStartup(ctx, options); err == nil {
 		s.canToast.Store(true)
+		s.notifier.OnNotificationResponse(s.onNotification)
 	}
 	s.engine.Start(ctx)
 	go s.updateTray(ctx)
+	go s.watchHub(ctx)
 	return nil
 }
 
 func (s *Service) ServiceShutdown() error {
+	s.link.SignOut(context.Background())
 	s.engine.CancelScan()
 	s.engine.Stop()
 	if s.canToast.Load() {
@@ -90,7 +102,11 @@ type AppInfo struct {
 }
 
 func (s *Service) Info() AppInfo {
-	return AppInfo{Version: version, System: runtime.GOOS, Demo: s.demo, Home: engine.HomeFolder(), Notifications: s.canToast.Load()}
+	shown := version
+	if s.demo {
+		shown = "2.0.0" // matches the sample machines
+	}
+	return AppInfo{Version: shown, System: runtime.GOOS, Demo: s.demo, Home: engine.HomeFolder(), Notifications: s.canToast.Load()}
 }
 
 func (s *Service) Overview(minutes int) engine.Overview {
@@ -115,6 +131,53 @@ func (s *Service) Inventory(ctx context.Context) inventory.Inventory { return s.
 func (s *Service) Health(ctx context.Context) engine.HealthView      { return s.engine.Health(ctx) }
 func (s *Service) Timeline() engine.Timeline                         { return s.engine.Timeline() }
 func (s *Service) ClearEvents()                                      { s.engine.ClearEvents() }
+
+func (s *Service) Alerts() []alerts.Alert { return s.engine.Alerts() }
+func (s *Service) Acknowledge(id uint64, note string, againMinutes int) (alerts.Alert, error) {
+	return s.engine.Acknowledge(id, note, time.Duration(againMinutes)*time.Minute)
+}
+func (s *Service) TestAlert() alerts.Alert { return s.engine.TestAlert() }
+
+// HubConnection shows what the agent service on this computer says.
+type HubConnection struct {
+	SetUp   bool         `json:"setUp"`
+	Running bool         `json:"running"`
+	Status  agent.Status `json:"status"`
+	Problem string       `json:"problem"`
+}
+
+func (s *Service) Hub() HubConnection {
+	now := time.Now()
+	if s.demo {
+		return HubConnection{SetUp: true, Running: true, Status: agent.Status{State: "connected", Hub: "hub.example.lan:8443", Name: "workstation", Shares: protocol.Shares{Events: true, Services: true}, Accepted: now.Add(-20 * 24 * time.Hour).UnixMilli(), LastSent: now.Add(-4 * time.Second).UnixMilli(), Updated: now.UnixMilli()}}
+	}
+	status, err := agent.ReadStatus(setup.Default().Status)
+	if errors.Is(err, agent.ErrNotSetUp) {
+		return HubConnection{}
+	}
+	if err != nil {
+		return HubConnection{SetUp: true, Problem: err.Error()}
+	}
+	return HubConnection{SetUp: true, Running: status.Running(now), Status: status}
+}
+
+// ShareWithHub and LeaveHub ask the system for an administrator, because this
+// window has no right to change the service.
+func (s *Service) ShareWithHub(ctx context.Context, shares protocol.Shares) error {
+	if s.demo {
+		return errSample
+	}
+	return setup.Elevate(ctx, "agent", "share", shares.List())
+}
+
+func (s *Service) LeaveHub(ctx context.Context) error {
+	if s.demo {
+		return errSample
+	}
+	return setup.Elevate(ctx, "agent", "disconnect")
+}
+
+var errSample = errors.New("this is sample data, so nothing can be changed")
 
 func (s *Service) Settings() config.Settings { return s.engine.Settings() }
 func (s *Service) SaveSettings(settings config.Settings) (config.Settings, error) {

@@ -11,7 +11,39 @@ It replaces the working name `syskit`, which conflicts with a registered tradema
 
 ## Progress
 
-Last updated 24 December 2026. All eight steps are built, and version 1.0.0 is released on GitHub.
+Last updated 27 December 2026. Version 1.0.0 is released on GitHub. Version 2.0.0 adds the hub and agents. Its tag opens a draft release that a person tests and publishes.
+
+### Hub and agents: checked
+
+| Check | Result |
+| --- | --- |
+| Go tests with the race detector, vet for both systems, `govulncheck`, interface lint, types and unit tests | Pass on Linux |
+| Go tests run natively on Windows 11 | Pass. Traffic by app, setup and monitor tests also pass as an administrator |
+| Hub and agent services on Windows 11, set up with `sysvira setup` | Install, accept, readings, share, crash restart, update, remove access and removal work. An ordinary account can't read the data, change the program or stop the agent |
+| Hub as Local Service with its own identity | No profile folder is left. The last change, which stops other services on that account from changing the rights of the hub's files, was tried with a temporary hub, not with the installed service |
+| Windows Firewall rule | Private networks only, for one port and program, and gone after removal |
+| Hub and agent together in a WSL 2 virtual machine, Fedora 45 | Install, accept, readings and crash restart work |
+| Hub screens in light and dark, at 1240 pixels and as a phone at 390 pixels | No accessibility, overflow or console problems |
+| `task services`: packages on Ubuntu 24.04 and Fedora 45 with systemd | Setup, matching codes, approval, readings, sharing, restart, update, removal and uninstall work |
+| 50 agents that report ten times as often as usual | Slowest page 14 ms |
+| Container readings against Docker's own `stats` | Agree |
+| Hub inside the desktop app, light and dark: connect, compare, sign-in, changed identity, no answer, other versions, all screens | No accessibility, overflow or console problems |
+| Hub inside the desktop app on Windows 11, with sample data | `--hub` opens it, and connecting and accepting a machine work |
+| Hub from the Windows installer, with agents from the server packages on Fedora 45 and Ubuntu 26.04 in WSL | Both accepted and sending readings |
+| Windows installer pages, in Wine | Drawn correctly |
+
+### Hub and agents: not checked
+
+- The Windows installer's agent and update steps. Its hub step worked on the second try. The first try stopped before setup ran, for an unknown reason.
+- Notifications and the tray entry from a real hub.
+- Two WSL systems share control groups, so services with the same name, such as both agents, land in one group. One restart took two minutes because of it.
+- A machine that was just accepted shows as offline until its first readings arrive.
+- Changing shares from the desktop app, which asks for an administrator.
+- ARM64 server packages were only built.
+- Months of real history, and a hub on a slow computer.
+
+## Progress of 1.0.0
+
 
 ### Checked
 
