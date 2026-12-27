@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 const parts = new Map()
 const add = (name, version, folder) => {
   if (parts.has(name)) return
-  const files = readdirSync(folder).filter((f) => /^(licen[sc]e|copying|notice)([.-].*)?$/i.test(f) && !/\.(go|js|ts)$/.test(f))
+  const files = readdirSync(folder).filter((f) => /^(licen[sc]e|copying|notice)([.-].*)?$/i.test(f) && !/\.(go|js|ts)$/.test(f)).sort()
   const text = files.map((f) => readFileSync(join(folder, f), 'utf8').replaceAll('\r', '').trim()).join('\n\n')
   parts.set(name, { version, text })
 }
