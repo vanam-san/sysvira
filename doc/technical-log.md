@@ -8,8 +8,19 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Modified | `doc/releases.md`, `doc/technical-log.md`, `docs/sysvira-plan.md` | Records the 2.0.0 release. |
+
+## 180e636: docs: update the README for 2.0.0
+
+| Status | Paths | Change |
+| --- | --- | --- |
+| Modified | `README.md`, `doc/technical-log.md` | Rights for a hub or agent, the request to connect, and the current version. |
+
+## 227a2a8: fix(build): list licence files in the same order everywhere
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Modified | `build/notices.mjs`, `THIRD_PARTY_NOTICES.md` | Sorts licence files by name, so the list is the same on every computer. The check failed on GitHub without it. |
-| Modified | `README.md` | Rights for a hub or agent, the request to connect, and the current version. |
 
 ## 9750018: chore: ignore hub and agent data, logs and local settings
 
