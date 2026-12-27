@@ -19,3 +19,16 @@ Thumbs.db
 /sysvira.exe
 /sysvira-desktop
 /sysvira-desktop.exe
+
+# Data of a hub or agent that runs from this folder. It holds private keys.
+*.pem
+*.db
+*.db-shm
+*.db-wal
+/agent.json
+/hub.json
+/local.json
+/setup-result.txt
+
+*.log
+/.claude/settings.local.json
