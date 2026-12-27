@@ -8,6 +8,19 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Modified | `build/notices.mjs`, `THIRD_PARTY_NOTICES.md` | Sorts licence files by name, so the list is the same on every computer. The check failed on GitHub without it. |
+| Modified | `README.md` | Rights for a hub or agent, the request to connect, and the current version. |
+
+## 9750018: chore: ignore hub and agent data, logs and local settings
+
+| Status | Paths | Change |
+| --- | --- | --- |
+| Modified | `.gitignore` | Ignores keys, databases and settings of a hub or agent that runs from the project folder. |
+
+## 2a64cf9: docs: add instructions with screenshots
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Added | `INSTRUCTIONS.md` | Step-by-step guide with pictures, from installing to uninstalling. |
 | Modified | `README.md`, `CONTRIBUTING.md`, `docs/screenshots/`, `build/screenshots.sh` | Links to the guide, a shorter hub section, and captures of the hub, alerts and installer. |
 

@@ -51,7 +51,7 @@ When a reading isn't available, Sysvira says why instead of showing zero.
   <img alt="Events: a timeline of what changed" src="docs/screenshots/events-light.png">
 </picture>
 
-## Watch several machines
+## Watch several computers
 
 One computer can be a **hub**. The others are **agents** that send it their readings. You open the hub in the desktop app under **Hub**, or in a browser, also on a phone.
 
@@ -68,7 +68,12 @@ One computer can be a **hub**. The others are **agents** that send it their read
 - The hub makes its own certificate, so browsers warn the first time. Compare the fingerprint that setup prints.
 - Keep the hub on your own network or VPN. It isn't meant to face the internet.
 
-See it with invented machines: `sysvira hub run --demo`, then open `https://localhost:8443`.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/app-request-dark.png">
+  <img alt="A computer asks to connect: compare its code, then accept or reject it" src="docs/screenshots/app-request-light.png">
+</picture>
+
+See it with sample machines: `sysvira hub run --demo`, then open `https://localhost:8443`.
 
 <details>
 <summary>More screenshots</summary>
@@ -118,12 +123,12 @@ Download a file from the [releases page](https://github.com/vanam-san/sysvira/re
 
 | System | File | Install |
 | --- | --- | --- |
-| Windows 10 or 11 | `sysvira-VERSION-windows-amd64-setup.exe` | Run it. It installs for your account and needs no administrator rights. |
+| Windows 10 or 11 | `sysvira-VERSION-windows-amd64-setup.exe` | Run it. It installs for your account. Only a hub or agent needs administrator rights, for its service. |
 | Ubuntu 24.04 or newer | `sysvira-VERSION-linux-amd64.deb` | `sudo apt install ./sysvira-VERSION-linux-amd64.deb` |
 | Fedora | `sysvira-VERSION-linux-amd64.rpm` | `sudo dnf install ./sysvira-VERSION-linux-amd64.rpm` |
-| Linux without a desktop | `sysvira-server-VERSION-linux-amd64.deb` or `.rpm`, also for ARM64 | Like above. It has the terminal app, hub and agent. |
+| Linux without a desktop | `sysvira-server-VERSION-linux-amd64.deb` or `.rpm`, also for ARM64 | Like above. It has the terminal app, the hub and the agent. |
 
-[INSTRUCTIONS.md](INSTRUCTIONS.md) shows each step, and how to update and uninstall.
+**[The instructions](INSTRUCTIONS.md)** show each step with pictures, and how to update, uninstall and solve common problems.
 
 The files aren't code-signed, so Windows SmartScreen may warn you the first time. There are also portable archives, and ARM64 builds of the terminal app.
 
@@ -168,6 +173,7 @@ sysvira events --json                 # print events until Ctrl+C
 sysvira report                        # print a report without personal details
 sysvira setup                         # make this computer a hub or agent, or update it
 sysvira hub                           # list the commands for a hub
+sysvira hub key create                # make a key that lets one computer connect
 sysvira agent status                  # show the connection to the hub
 ```
 
@@ -204,7 +210,7 @@ You need Docker and [Task](https://taskfile.dev). The toolchain runs in containe
 task images                  # once
 task check                   # lint, types, tests and vulnerability checks
 task screenshots             # refresh the images on this page
-task package VERSION=1.0.0   # build all release files into dist/
+task package VERSION=2.0.0   # build all release files into dist/
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains the code and how to run the app during development. [doc/architecture.md](doc/architecture.md) shows how the parts fit together.
