@@ -1,8 +1,15 @@
 package monitor
 
 import (
+	"errors"
+	"io/fs"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/shirou/gopsutil/v4/disk"
+
+	"github.com/vanam-san/sysvira/internal/domain"
 )
 
 func TestRatesSkipNewAndResetCounters(t *testing.T) {
@@ -35,5 +42,39 @@ func TestCPUPercent(t *testing.T) {
 				t.Errorf("CPUPercent() = %v, %v; want %v, %v", got, valid, tc.want, tc.valid)
 			}
 		})
+	}
+}
+
+func TestDiskStatusNamesDeniedDrives(t *testing.T) {
+	drives := map[string]error{"C:": nil, "D:": &fs.PathError{Op: "open", Path: "D:", Err: fs.ErrPermission}, "E:": nil}
+	ask := func(name string) error { return drives[name] }
+	read := func(names ...string) map[string]disk.IOCountersStat {
+		found := map[string]disk.IOCountersStat{}
+		for _, name := range names {
+			found[name] = disk.IOCountersStat{Name: name}
+		}
+		return found
+	}
+	for _, tc := range []struct {
+		name   string
+		found  map[string]disk.IOCountersStat
+		err    error
+		drives []string
+		want   domain.State
+	}{
+		{"all read", read("C:"), nil, []string{"C:"}, domain.Available},
+		{"a drive without counters", read("C:"), nil, []string{"C:", "E:"}, domain.Available},
+		{"one denied", read("C:"), nil, []string{"C:", "D:", "E:"}, domain.Partial},
+		{"none readable", read(), nil, []string{"D:", "E:"}, domain.Permission},
+		{"no drive list", read("sda"), nil, nil, domain.Available},
+		{"failed read", read(), errors.New("broken"), []string{"D:"}, domain.Unavailable},
+	} {
+		got := diskStatus(tc.found, tc.err, tc.drives, ask)
+		if got.State != tc.want {
+			t.Errorf("%s: got %+v, want %s", tc.name, got, tc.want)
+		}
+		if tc.want == domain.Partial && !strings.Contains(got.Detail, "for D:.") {
+			t.Errorf("%s: the drive isn't named: %q", tc.name, got.Detail)
+		}
 	}
 }

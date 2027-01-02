@@ -89,7 +89,10 @@ func ReadHost(ctx context.Context) Host {
 	}
 
 	devices, err := disk.IOCountersWithContext(ctx)
-	result.Statuses["disk"] = domain.StatusOf(err, "disk activity")
+	result.Statuses["disk"] = diskStatus(devices, err, driveNames(), func(name string) error {
+		_, err := disk.IOCountersWithContext(ctx, name)
+		return err
+	})
 	for name, entry := range devices {
 		if wholeDisk(name) {
 			result.Disk = append(result.Disk, Counters{name, entry.ReadBytes, entry.WriteBytes})
@@ -126,6 +129,31 @@ func ReadHost(ctx context.Context) Host {
 	}
 	sort.Slice(result.Volumes, func(i, j int) bool { return result.Volumes[i].Name < result.Volumes[j].Name })
 	return result
+}
+
+// diskStatus looks for drives that were left out because this account isn't
+// allowed to read them. A read of all drives skips those without an error, and
+// only asking for one by name tells why it's missing.
+func diskStatus(found map[string]disk.IOCountersStat, err error, drives []string, ask func(name string) error) domain.Status {
+	if err != nil {
+		return domain.StatusOf(err, "disk activity")
+	}
+	var denied []string
+	for _, name := range drives {
+		if _, ok := found[name]; ok {
+			continue
+		}
+		if status := domain.StatusOf(ask(name), "disk activity"); status.State == domain.Permission {
+			if len(found) == 0 {
+				return status
+			}
+			denied = append(denied, name)
+		}
+	}
+	if len(denied) > 0 {
+		return domain.Status{State: domain.Partial, Detail: "This account isn't allowed to read disk activity for " + strings.Join(denied, ", ") + "."}
+	}
+	return domain.OK()
 }
 
 // Rates turns two counter samples into bytes per second. Devices that are new

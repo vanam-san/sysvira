@@ -13,6 +13,7 @@ import (
 	"github.com/vanam-san/sysvira/internal/apps"
 	"github.com/vanam-san/sysvira/internal/config"
 	"github.com/vanam-san/sysvira/internal/domain"
+	"github.com/vanam-san/sysvira/internal/monitor"
 )
 
 func wait(t *testing.T, what string, ready func() bool) {
@@ -90,9 +91,21 @@ func TestApps(t *testing.T) {
 	}
 }
 
+// deniedDrive is a computer with a drive that this account can't read.
+type deniedDrive struct{ Collector }
+
+func (d deniedDrive) Host(ctx context.Context) monitor.Host {
+	host := d.Collector.Host(ctx)
+	host.Statuses["disk"] = domain.Status{State: domain.Partial, Detail: "This account isn't allowed to read disk activity for Q:."}
+	return host
+}
+
 func TestReportHidesPersonalDetails(t *testing.T) {
-	e := start(t, NewDemo(), t.TempDir())
+	e := start(t, deniedDrive{NewDemo()}, t.TempDir())
 	wait(t, "overview", func() bool { return e.Overview(5).Ready && len(e.Sockets().Rows) > 0 })
+	if detail := e.Overview(5).Statuses["disk"].Detail; !strings.Contains(detail, "Q:") {
+		t.Fatalf("the app doesn't name the drive: %q", detail)
+	}
 	report := e.Report(t.Context(), "test")
 	page, err := report.HTML()
 	if err != nil {
@@ -102,7 +115,7 @@ func TestReportHidesPersonalDetails(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, private := range []string{"sample-pc", "192.0.2", "2001:db8", "/home", "Sample Wi-Fi", "\"sam\""} {
+	for _, private := range []string{"sample-pc", "192.0.2", "2001:db8", "/home", "Sample Wi-Fi", "\"sam\"", "Q:"} {
 		if strings.Contains(string(page)+string(data), private) {
 			t.Errorf("the report contains %q", private)
 		}
