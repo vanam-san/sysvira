@@ -64,13 +64,19 @@ func (s *Service) ServiceStartup(ctx context.Context, options application.Servic
 }
 
 func (s *Service) ServiceShutdown() error {
-	s.link.SignOut(context.Background())
-	s.engine.CancelScan()
-	s.engine.Stop()
+	s.finish(s.link.SignOut)
 	if s.canToast.Load() {
 		return s.notifier.ServiceShutdown()
 	}
 	return nil
+}
+
+// finish saves before signing out, because a slow hub can take seconds to
+// answer and a copy of the app opened meanwhile reads the saved files.
+func (s *Service) finish(signOut func(context.Context)) {
+	s.engine.CancelScan()
+	s.engine.Stop()
+	signOut(context.Background())
 }
 
 func (s *Service) onEvent(event domain.Event, notify bool) {
