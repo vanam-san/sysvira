@@ -11,7 +11,7 @@ It replaces the working name `syskit`, which conflicts with a registered tradema
 
 ## Progress
 
-Last updated 27 December 2026. Versions 1.0.0 and 2.0.0 are released on GitHub. Version 2.0.0 adds the hub and agents.
+Last updated 2 January 2027. Versions 1.0.0 and 2.0.0 are released on GitHub. Version 2.0.0 adds the hub and agents.
 
 ### Hub and agents: checked
 
@@ -41,6 +41,12 @@ Last updated 27 December 2026. Versions 1.0.0 and 2.0.0 are released on GitHub. 
 - Changing shares from the desktop app, which asks for an administrator.
 - ARM64 server packages were only built.
 - Months of real history, and a hub on a slow computer.
+
+### Version 2.0.1: not checked
+
+- The desktop app with Wails 3.2.0, opened by hand on Windows and Linux. Wails changed how windows close, the tray, notifications and how a second start is noticed.
+- The terminal app with Bubble Tea 2.4.2, in a real terminal.
+- A Windows drive that really denies access to its disk activity. The tests use made-up drives.
 
 ## Progress of 1.0.0
 
@@ -72,7 +78,6 @@ Last updated 27 December 2026. Versions 1.0.0 and 2.0.0 are released on GitHub. 
 
 - The Windows files aren't signed, so SmartScreen may warn.
 - The tray shows CPU and memory as a tooltip, not as drawn meters.
-- One development-only package (`glob`, through `@vue/test-utils`) has a moderate advisory. It isn't part of the app.
 
 ### Repository settings to use
 

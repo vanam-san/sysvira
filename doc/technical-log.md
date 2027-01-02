@@ -8,6 +8,17 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Modified | `cmd/sysvira-desktop/service.go` | Saves events and alerts before signing out of the hub, which can take 2 seconds. |
+| Added | `cmd/sysvira-desktop/service_test.go` | Checks that order. |
+| Modified | `internal/monitor/host.go`, `process_windows.go`, `process_linux.go`, `monitor_test.go` | Names the Windows drives whose activity this account can't read. gopsutil 4.26.12 leaves them out without an error. |
+| Modified | `frontend/package.json`, `frontend/bun.lock` | Fixed versions of `minimatch`, `glob` and `js-beautify`, which only the development tools use. |
+| Modified | `internal/engine/report.go`, `engine_test.go` | Leaves the drive names out of the report that people can share. |
+| Modified | `CHANGELOG.md`, `README.md`, `doc/technical-log.md`, `docs/sysvira-plan.md` | Prepares 2.0.1. |
+
+## f0a7f7a: chore(deps): update Go, interface and toolchain dependencies (#11)
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Modified | `go.mod`, `go.sum`, `frontend/package.json`, `frontend/bun.lock`, `THIRD_PARTY_NOTICES.md` | Updates the Go modules and interface packages. TypeScript stays on 5 and TanStack Table on 8. Bubble Tea 2.4.2 stops hidden terminal commands in displayed text. |
 | Modified | `docker/Dockerfile`, `docker/browser.Dockerfile`, `go.mod` | Go 1.27.5, Bun 1.5.0 and Wails CLI 3.2.0. The `toolchain` line makes the Windows tests use the same Go version as the releases. |
 | Modified | `.github/dependabot.yml` | Skips new major versions of TypeScript and TanStack Table, which need code changes or other tools first. |
