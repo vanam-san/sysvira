@@ -220,3 +220,18 @@ func WhoUses(_ context.Context, path string) ([]FileUser, domain.Status) {
 func skipVolume(string, string, string) bool { return false }
 
 func wholeDisk(string) bool { return true }
+
+// driveNames lists the drive letters in use, such as "C:".
+func driveNames() []string {
+	letters, err := windows.GetLogicalDrives()
+	if err != nil {
+		return nil
+	}
+	var names []string
+	for i := range 26 {
+		if letters&(1<<i) != 0 {
+			names = append(names, string(rune('A'+i))+":")
+		}
+	}
+	return names
+}

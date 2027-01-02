@@ -70,6 +70,11 @@ func (e *Engine) Report(ctx context.Context, version string) Report {
 	}
 	report.Statuses["disk health"] = health.DiskStatus
 	report.Statuses["services"] = items.Services.Status
+	if status := report.Statuses["disk"]; status.State == domain.Partial {
+		// The full text names drives, which the report calls "Volume 1" and so on.
+		status.Detail = "This account isn't allowed to read disk activity for some drives."
+		report.Statuses["disk"] = status
+	}
 	return report
 }
 

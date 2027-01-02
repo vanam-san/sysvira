@@ -252,3 +252,6 @@ func wholeDisk(name string) bool {
 	_, err := os.Stat("/sys/block/" + name)
 	return err == nil
 }
+
+// driveNames is empty because Linux reports every disk in one file.
+func driveNames() []string { return nil }
