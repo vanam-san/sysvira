@@ -84,7 +84,7 @@ Last updated 27 December 2026. Versions 1.0.0 and 2.0.0 are released on GitHub. 
 
 | Topic | Decision |
 | --- | --- |
-| Desktop framework | Wails v3.1.0, from [wails-template-vue-tailwind](https://github.com/vanam-san/wails-template-vue-tailwind) v1.3.0. Go lets the existing collectors carry over. |
+| Desktop framework | Wails v3, from [wails-template-vue-tailwind](https://github.com/vanam-san/wails-template-vue-tailwind) v1.3.0. Go lets the existing collectors carry over. |
 | UI | Vue 3, TypeScript, Tailwind CSS 4, shadcn-vue on every screen, Lucide icons, TanStack Table, one chart library chosen in step 1 |
 | Terminal app | Kept. It shares the collectors with the desktop app. |
 | Platforms | Desktop only: Windows 10/11, Ubuntu 24.04 or newer, and current Fedora. macOS is postponed: remove it from CI, releases and docs, and write no macOS code. |

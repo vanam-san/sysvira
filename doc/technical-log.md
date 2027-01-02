@@ -8,6 +8,15 @@ Commit ID: assigned after this file is written. Reconcile it from Git on the nex
 
 | Status | Paths | Change |
 | --- | --- | --- |
+| Modified | `go.mod`, `go.sum`, `frontend/package.json`, `frontend/bun.lock`, `THIRD_PARTY_NOTICES.md` | Updates the Go modules and interface packages. TypeScript stays on 5 and TanStack Table on 8. Bubble Tea 2.4.2 stops hidden terminal commands in displayed text. |
+| Modified | `docker/Dockerfile`, `docker/browser.Dockerfile`, `go.mod` | Go 1.27.5, Bun 1.5.0 and Wails CLI 3.2.0. The `toolchain` line makes the Windows tests use the same Go version as the releases. |
+| Modified | `.github/dependabot.yml` | Skips new major versions of TypeScript and TanStack Table, which need code changes or other tools first. |
+| Modified | `doc/tech-stack.md`, `doc/technical-log.md`, `docs/sysvira-plan.md` | Current versions. |
+
+## bf1c5cf: docs: record the 2.0.0 release
+
+| Status | Paths | Change |
+| --- | --- | --- |
 | Modified | `doc/releases.md`, `doc/technical-log.md`, `docs/sysvira-plan.md` | Records the 2.0.0 release. |
 
 ## 180e636: docs: update the README for 2.0.0

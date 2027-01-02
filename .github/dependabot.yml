@@ -8,6 +8,13 @@ updates:
     directory: /frontend
     schedule: { interval: monthly }
     groups: { frontend: { patterns: ['*'] } }
+    ignore:
+      # vue-tsc and typescript-eslint don't work with TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Version 9 has a new API, so moving to it needs changes to the tables.
+      - dependency-name: '@tanstack/vue-table'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
