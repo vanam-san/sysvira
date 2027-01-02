@@ -2,6 +2,13 @@
 
 This project follows [Semantic Versioning](https://semver.org). The release workflow uses the section for each version as its release notes.
 
+## [2.0.1] - 2027-01-02
+
+- The terminal app has a second protection against hidden terminal commands in the text it shows.
+- On Windows, disk activity says which drives this account isn't allowed to read.
+- Quitting the desktop app saves events and alerts before it signs out of a hub, so reopening it straight away doesn't lose any.
+- Newer versions of the libraries that Sysvira is built with, including the window, tray and notification parts of the desktop app.
+
 ## [2.0.0] - 2026-12-27
 
 - Hub and agents. One computer can be a hub that shows the others. Agents connect with a key from the hub, and a person accepts each one after comparing a code.

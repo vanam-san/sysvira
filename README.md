@@ -210,7 +210,7 @@ You need Docker and [Task](https://taskfile.dev). The toolchain runs in containe
 task images                  # once
 task check                   # lint, types, tests and vulnerability checks
 task screenshots             # refresh the images on this page
-task package VERSION=2.0.0   # build all release files into dist/
+task package VERSION=2.0.1   # build all release files into dist/
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains the code and how to run the app during development. [doc/architecture.md](doc/architecture.md) shows how the parts fit together.
