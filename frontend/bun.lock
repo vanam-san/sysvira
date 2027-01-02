@@ -5,7 +5,7 @@
     "": {
       "name": "wails-vue-starter",
       "dependencies": {
-        "@lucide/vue": "1.96.0",
+        "@lucide/vue": "1.97.0",
         "@tanstack/vue-table": "8.21.3",
         "@vueuse/core": "15.1.0",
         "@wailsio/runtime": "3.2.0",
@@ -109,7 +109,7 @@
 
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
 
-    "@lucide/vue": ["@lucide/vue@1.96.0", "", { "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-d7vCKQX8XcYbZHMWEn26w2hkc4uWuqKypY7ig8lt7TSixmMhM0itGukE7M7MM00Jq6ImmwsZozTzpAPRy7vjYg=="],
+    "@lucide/vue": ["@lucide/vue@1.97.0", "", { "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-jbQz+S0Qpt31jx9e3xLc8C7hQcEgjOHZbtmDfISCJ1yE2Cab99AptjeQ7YnzNSR3f4s8q9+jmRvsryatSxNJ3w=="],
 
     "@one-ini/wasm": ["@one-ini/wasm@0.2.3", "", {}, "sha512-IGdUwmS5uJy9w+OSXIYtmZf6yMtYz18NZ4bm2Rg2oTCt/Cvp24VhpjhtaGG+bwwDs61T4rwAZAnxIOChy9AFiA=="],
 

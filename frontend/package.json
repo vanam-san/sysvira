@@ -17,7 +17,7 @@
     "build:dev": "vite build --mode development --minify false"
   },
   "dependencies": {
-    "@lucide/vue": "1.96.0",
+    "@lucide/vue": "1.97.0",
     "@tanstack/vue-table": "8.21.3",
     "@vueuse/core": "15.1.0",
     "@wailsio/runtime": "3.2.0",
