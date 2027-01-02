@@ -1,8 +1,8 @@
 # Toolchain for Sysvira. Ubuntu 24.04 is the oldest supported Linux release, so
 # binaries built here also run on newer Ubuntu and Fedora versions.
 FROM node:26-trixie-slim AS node
-FROM oven/bun:1.4.5 AS bun
-FROM golang:1.26.12-trixie AS go
+FROM oven/bun:1.5.0 AS bun
+FROM golang:1.27.5-trixie AS go
 FROM ubuntu:24.04
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
@@ -22,7 +22,7 @@ RUN apt-get update \
         xauth xdotool xvfb zip \
     && rm -rf /var/lib/apt/lists/*
 
-RUN go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0 \
+RUN go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0 \
     && mv /go/bin/wails3 /usr/local/bin/wails3 \
     && go install golang.org/x/vuln/cmd/govulncheck@v1.10.0 \
     && mv /go/bin/govulncheck /usr/local/bin/govulncheck \
